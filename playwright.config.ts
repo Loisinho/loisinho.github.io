@@ -12,6 +12,7 @@ import process from 'node:process';
  */
 export default defineConfig({
   testDir: './tests/e2e',
+  testMatch: ['**/*.spec.ts', '**/*.e2e.ts'],
   /* Maximum time one test can run for. */
   timeout: 30 * 1000,
   expect: {

@@ -4,5 +4,32 @@
     "about": "About",
     "projects": "Projects",
     "contact": "Contact"
+  },
+  "placeholder": {
+    "experience": {
+      "title": "Experience",
+      "description": "A detailed overview of professional experience will be available here soon."
+    },
+    "skills": {
+      "title": "Skills",
+      "description": "A curated overview of skills and technologies will be available here soon."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Selected work and project details will be available here soon."
+    },
+    "projectDetail": {
+      "title": "Project details",
+      "description": "Details for this project are being prepared."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contact details and professional links will be available here soon."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist or may have moved.",
+    "home": "Return home"
   }
 }
