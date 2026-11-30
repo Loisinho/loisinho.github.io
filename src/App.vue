@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router';
+import { computed } from 'vue';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
 import HelloWorld from './components/HelloWorld.vue';
+
+const route = useRoute();
+const routeLocale = computed(() => (route.params.locale === 'en' ? 'en' : 'es'));
 </script>
 
 <template>
@@ -11,8 +15,8 @@ import HelloWorld from './components/HelloWorld.vue';
       <HelloWorld msg="You did it!" />
 
       <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
+        <RouterLink :to="{ name: 'home', params: { locale: routeLocale } }">Home</RouterLink>
+        <RouterLink :to="{ name: 'about', params: { locale: routeLocale } }">About</RouterLink>
       </nav>
     </div>
   </header>

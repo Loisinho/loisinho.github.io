@@ -5,12 +5,25 @@ import esMessages from './locales/es.json';
 
 export type SupportedLocale = 'es' | 'en';
 
+export type PlaceholderPage = 'experience' | 'skills' | 'projects' | 'projectDetail' | 'contact';
+
+export interface PageMessages {
+  title: string;
+  description: string;
+}
+
 export interface MessageSchema {
   navigation: {
     home: string;
     about: string;
     projects: string;
     contact: string;
+  };
+  placeholder: Record<PlaceholderPage, PageMessages>;
+  notFound: {
+    title: string;
+    description: string;
+    home: string;
   };
 }
 

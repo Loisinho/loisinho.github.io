@@ -4,5 +4,32 @@
     "about": "Sobre mí",
     "projects": "Proyectos",
     "contact": "Contacto"
+  },
+  "placeholder": {
+    "experience": {
+      "title": "Experiencia",
+      "description": "Próximamente encontrarás aquí un resumen detallado de la experiencia profesional."
+    },
+    "skills": {
+      "title": "Habilidades",
+      "description": "Próximamente encontrarás aquí una selección de habilidades y tecnologías."
+    },
+    "projects": {
+      "title": "Proyectos",
+      "description": "Próximamente encontrarás aquí una selección de trabajos y detalles de proyectos."
+    },
+    "projectDetail": {
+      "title": "Detalles del proyecto",
+      "description": "Los detalles de este proyecto están en preparación."
+    },
+    "contact": {
+      "title": "Contacto",
+      "description": "Próximamente encontrarás aquí los datos de contacto y enlaces profesionales."
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o puede que se haya movido.",
+    "home": "Volver al inicio"
   }
 }
