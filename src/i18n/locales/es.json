@@ -2,8 +2,20 @@
   "navigation": {
     "home": "Inicio",
     "about": "Sobre mí",
+    "experience": "Experiencia",
+    "skills": "Habilidades",
     "projects": "Proyectos",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "label": "Navegación principal",
+    "skipToContent": "Saltar al contenido",
+    "switchToEnglish": "Cambiar idioma a inglés",
+    "switchToSpanish": "Cambiar idioma a español",
+    "switchToLight": "Cambiar al tema claro",
+    "switchToDark": "Cambiar al tema oscuro"
+  },
+  "footer": {
+    "copyright": "© {year} Portafolio",
+    "backToTop": "Volver arriba"
   },
   "placeholder": {
     "experience": {

@@ -2,8 +2,20 @@
   "navigation": {
     "home": "Home",
     "about": "About",
+    "experience": "Experience",
+    "skills": "Skills",
     "projects": "Projects",
-    "contact": "Contact"
+    "contact": "Contact",
+    "label": "Main navigation",
+    "skipToContent": "Skip to content",
+    "switchToEnglish": "Switch language to English",
+    "switchToSpanish": "Switch language to Spanish",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
+  "footer": {
+    "copyright": "© {year} Portfolio",
+    "backToTop": "Back to top"
   },
   "placeholder": {
     "experience": {

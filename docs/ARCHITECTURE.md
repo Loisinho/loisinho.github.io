@@ -15,8 +15,7 @@ src/
 ├── app/                # application composition and configuration
 ├── assets/             # processed images, fonts and resources
 ├── components/
-│   ├── common/         # shared components
-│   └── navigation/     # navigation and language/theme selector
+│   └── common/         # shared components, navigation and language/theme selector
 ├── composables/        # reusable Vue logic
 ├── data/               # typed and localized local content
 ├── features/           # complex functionalities, should they arise

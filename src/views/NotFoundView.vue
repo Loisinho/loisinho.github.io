@@ -9,7 +9,7 @@ const locale = computed(() => (route.params.locale === 'en' ? 'en' : 'es'));
 </script>
 
 <template>
-  <main class="mx-auto w-full max-w-3xl px-6 py-16 sm:py-24">
+  <section class="mx-auto w-full max-w-3xl">
     <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ t('notFound.title') }}</h1>
     <p class="mt-4 text-base leading-7 text-gray-600">{{ t('notFound.description') }}</p>
     <RouterLink
@@ -18,5 +18,5 @@ const locale = computed(() => (route.params.locale === 'en' ? 'en' : 'es'));
     >
       {{ t('notFound.home') }}
     </RouterLink>
-  </main>
+  </section>
 </template>
