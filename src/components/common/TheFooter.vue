@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
     >
       <p>{{ t('footer.copyright', { year }) }}</p>
       <a
-        class="w-fit rounded-full border border-(--color-border) px-3 py-2 text-xs font-semibold tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+        class="w-fit rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
         href="#app-layout"
       >
         {{ t('footer.backToTop') }}

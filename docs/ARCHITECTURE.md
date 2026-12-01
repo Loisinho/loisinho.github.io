@@ -44,7 +44,47 @@ Professional-grade content is stored in TypeScript models with language-specific
 
 ## Themes
 
-`light` y `dark` themes, controlled by an explicit and persisted preference. Semantic tokens for color, surface, text, border and accent.
+`light` and `dark` themes, controlled by an explicit and persisted preference. Define semantic color tokens in `src/assets/base.css`:
+
+| Token                     | Light     | Dark      |
+| ------------------------- | --------- | --------- |
+| `--color-background`      | `#f8f8f6` | `#171916` |
+| `--color-background-soft` | `#ffffff` | `#20231f` |
+| `--color-text`            | `#20211f` | `#f0f1ed` |
+| `--color-text-muted`      | `#686a65` | `#b0b3ac` |
+| `--color-border`          | `#e4e5e1` | `#373b35` |
+| `--color-accent`          | `#356653` | `#9ac8ae` |
+
+Components should use these semantic tokens rather than hard-coded theme colors.
+
+## Visual System
+
+### Typography
+
+Use the system sans-serif stack beginning with Inter, as defined in `src/assets/base.css`. The body defaults to `16px` with a `1.6` line height. Use this type scale for interface text and headings:
+
+| Token  | Size   |
+| ------ | ------ |
+| `xs`   | `12px` |
+| `sm`   | `14px` |
+| `base` | `16px` |
+| `lg`   | `18px` |
+| `xl`   | `20px` |
+| `2xl`  | `24px` |
+| `3xl`  | `30px` |
+| `4xl`  | `36px` |
+
+### Breakpoints
+
+Use Tailwind CSS's default mobile-first breakpoints; do not define a separate breakpoint scale:
+
+| Prefix | Minimum width |
+| ------ | ------------- |
+| `sm`   | `640px`       |
+| `md`   | `768px`       |
+| `lg`   | `1024px`      |
+| `xl`   | `1280px`      |
+| `2xl`  | `1536px`      |
 
 ## Content
 

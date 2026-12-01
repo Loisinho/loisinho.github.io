@@ -1,58 +1,62 @@
-:root {
-  color-scheme: light;
-  --color-background: #f8f8f6;
-  --color-background-soft: #ffffff;
-  --color-text: #20211f;
-  --color-text-muted: #686a65;
-  --color-border: #e4e5e1;
-  --color-accent: #356653;
-}
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-background: #deded5;
+    --color-background-soft: #efefeb;
+    --color-text: #23231b;
+    --color-text-secondary: #444435;
+    --color-text-muted: #5a5a46;
+    --color-border: #b3b39e;
+    --color-accent: #b13200;
+  }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-background: #171916;
-  --color-background-soft: #20231f;
-  --color-text: #f0f1ed;
-  --color-text-muted: #b0b3ac;
-  --color-border: #373b35;
-  --color-accent: #9ac8ae;
-}
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-background: #272525;
+    --color-background-soft: #131212;
+    --color-text: #ebeaea;
+    --color-text-secondary: #cecbcb;
+    --color-text-muted: #bbb7b7;
+    --color-border: #595555;
+    --color-accent: #ff5714;
+  }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  font-weight: normal;
-}
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    font-weight: normal;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  min-height: 100vh;
-  color: var(--color-text);
-  background: var(--color-background);
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
-  line-height: 1.6;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Fira Sans',
-    'Droid Sans',
-    'Helvetica Neue',
-    sans-serif;
-  font-size: 15px;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  body {
+    min-height: 100vh;
+    color: var(--color-text);
+    background: var(--color-background);
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+    line-height: 1.6;
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      Oxygen,
+      Ubuntu,
+      Cantarell,
+      'Fira Sans',
+      'Droid Sans',
+      'Helvetica Neue',
+      sans-serif;
+    font-size: 16px;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }

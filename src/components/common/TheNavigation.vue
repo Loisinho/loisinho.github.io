@@ -53,7 +53,9 @@ const localeTarget = computed(() => {
         <RouterLink
           v-for="item in navigationItems"
           :key="item.route"
-          active-class="text-[var(--color-accent)]"
+          :active-class="
+            item.route === 'home' && route.name !== 'home' ? '' : 'text-(--color-accent)'
+          "
           class="rounded-sm py-1 transition-colors hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)"
           :to="{ name: item.route, params: { locale } }"
         >
@@ -66,7 +68,7 @@ const localeTarget = computed(() => {
           :aria-label="
             t(nextLocale === 'en' ? 'navigation.switchToEnglish' : 'navigation.switchToSpanish')
           "
-          class="rounded-full border border-(--color-border) px-3 py-2 text-xs font-semibold tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+          class="rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
           :to="localeTarget"
         >
           {{ nextLocale.toUpperCase() }}

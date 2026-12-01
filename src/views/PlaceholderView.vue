@@ -59,7 +59,9 @@ watch(
 <template>
   <section v-if="pageMessages" class="mx-auto w-full max-w-3xl">
     <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ pageMessages.title }}</h1>
-    <p class="mt-4 text-base leading-7 text-gray-600">{{ pageMessages.description }}</p>
-    <p v-if="slug" class="mt-6 text-sm text-gray-500">{{ slug }}</p>
+    <p class="mt-4 leading-7 text-(--color-text-secondary)">
+      {{ pageMessages.description }}
+    </p>
+    <p v-if="slug" class="mt-6 text-sm text-(--color-text-secondary)">{{ slug }}</p>
   </section>
 </template>

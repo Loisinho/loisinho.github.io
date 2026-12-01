@@ -33,6 +33,32 @@ describe('TheNavigation', () => {
     wrapper.unmount();
   });
 
+  it('only accents the home link on the home route', async () => {
+    setActivePinia(createPinia());
+    await router.push('/es/about');
+
+    const wrapper = mount(TheNavigation, {
+      global: {
+        plugins: [router, i18n]
+      }
+    });
+
+    await flushPromises();
+
+    const homeLink = wrapper.get('a[href="/es"]');
+    const aboutLink = wrapper.get('a[href="/es/about"]');
+
+    expect(homeLink.classes()).not.toContain('text-(--color-accent)');
+    expect(aboutLink.classes()).toContain('text-(--color-accent)');
+
+    await router.push('/es');
+    await flushPromises();
+
+    expect(homeLink.classes()).toContain('text-(--color-accent)');
+
+    wrapper.unmount();
+  });
+
   it('preserves a hash fragment when switching locale', async () => {
     setActivePinia(createPinia());
     await router.push('/es/about#app-layout');
