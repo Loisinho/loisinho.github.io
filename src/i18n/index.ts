@@ -16,8 +16,20 @@ export interface MessageSchema {
   navigation: {
     home: string;
     about: string;
+    experience: string;
+    skills: string;
     projects: string;
     contact: string;
+    label: string;
+    skipToContent: string;
+    switchToEnglish: string;
+    switchToSpanish: string;
+    switchToLight: string;
+    switchToDark: string;
+  };
+  footer: {
+    copyright: string;
+    backToTop: string;
   };
   placeholder: Record<PlaceholderPage, PageMessages>;
   notFound: {
