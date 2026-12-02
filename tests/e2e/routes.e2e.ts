@@ -6,7 +6,9 @@ test('shows service-backed portfolio content in both languages', async ({ page }
   await expect(page.getByRole('heading', { name: 'Proyectos destacados' })).toBeVisible();
 
   await page.goto('/en/about');
-  await expect(page.getByText('Full-stack web developer with a frontend-heavy profile')).toBeVisible();
+  await expect(
+    page.getByText('Full-stack web developer with a frontend-heavy profile')
+  ).toBeVisible();
 
   await page.goto('/es/experience');
   await expect(page.getByRole('heading', { name: 'Experiencia' })).toBeVisible();
