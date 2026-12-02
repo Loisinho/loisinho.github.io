@@ -89,7 +89,7 @@ Use Tailwind CSS's default mobile-first breakpoints; do not define a separate br
 
 ## Content
 
-Views consume an asynchronous `ContentService`. The initial provider retrieves local TypeScript-based data.
+Views consume the asynchronous `ContentService` through the shared `useAsyncContent` composable and must not import modules from `src/data/`. The initial local provider retrieves TypeScript-based data; views select localized fields using the active locale. The composable exposes loading and error states and ignores stale results when requests overlap. Keep this read-only, route-level content out of Pinia; use stores only when shared mutable client state requires them.
 
 ## Views
 

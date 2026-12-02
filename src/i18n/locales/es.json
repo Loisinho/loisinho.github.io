@@ -17,26 +17,44 @@
     "copyright": "© {year} Portafolio",
     "backToTop": "Volver arriba"
   },
+  "home": {
+    "featuredProjects": "Proyectos destacados"
+  },
+  "about": {
+    "moreInfo": "Más información"
+  },
+  "content": {
+    "loading": "Cargando contenido...",
+    "loadError": "No se pudo cargar el contenido. Inténtalo de nuevo más tarde.",
+    "empty": "Todavía no hay contenido disponible.",
+    "current": "Actualidad",
+    "liveProject": "Visitar proyecto",
+    "repository": "Ver código fuente",
+    "email": "Enviar un correo electrónico"
+  },
+  "skillCategories": {
+    "languages": "Lenguajes",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "tools": "Herramientas",
+    "soft-skills": "Habilidades interpersonales",
+    "other": "Otros"
+  },
   "placeholder": {
     "experience": {
-      "title": "Experiencia",
-      "description": "Próximamente encontrarás aquí un resumen detallado de la experiencia profesional."
+      "title": "Experiencia"
     },
     "skills": {
-      "title": "Habilidades",
-      "description": "Próximamente encontrarás aquí una selección de habilidades y tecnologías."
+      "title": "Habilidades"
     },
     "projects": {
-      "title": "Proyectos",
-      "description": "Próximamente encontrarás aquí una selección de trabajos y detalles de proyectos."
+      "title": "Proyectos"
     },
     "projectDetail": {
-      "title": "Detalles del proyecto",
-      "description": "Los detalles de este proyecto están en preparación."
+      "title": "Detalles del proyecto"
     },
     "contact": {
-      "title": "Contacto",
-      "description": "Próximamente encontrarás aquí los datos de contacto y enlaces profesionales."
+      "title": "Contacto"
     }
   },
   "notFound": {

@@ -1,81 +1,86 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 
+import { useAsyncContent } from '@/composables/useAsyncContent';
+import { contentService } from '@/services';
 import type { SupportedLocale } from '@/i18n';
 
-import HelloWorld from '../components/HelloWorld.vue';
-import TheWelcome from '../components/TheWelcome.vue';
-
 const route = useRoute();
-
+const { t } = useI18n();
 const locale = computed<SupportedLocale>(() => (route.params.locale === 'en' ? 'en' : 'es'));
+
+const {
+  data: profile,
+  isLoading: isProfileLoading,
+  hasError: profileHasError,
+  load: loadProfile
+} = useAsyncContent(() => contentService.getProfile());
+const {
+  data: featuredProjects,
+  isLoading: areProjectsLoading,
+  hasError: projectsHaveError,
+  load: loadFeaturedProjects
+} = useAsyncContent(async () =>
+  (await contentService.getProjects()).filter((project) => project.featured)
+);
+
+const isLoading = computed(() => isProfileLoading.value || areProjectsLoading.value);
+const hasError = computed(() => profileHasError.value || projectsHaveError.value);
+
+void Promise.all([loadProfile(), loadFeaturedProjects()]);
 </script>
 
 <template>
-  <div class="home w-full flex flex-col gap-8 sm:gap-12">
-    <div class="home__header flex flex-col items-center">
-      <img alt="Vue logo" class="home__logo" height="125" src="@/assets/logo.svg" width="125" />
+  <section class="mx-auto w-full max-w-4xl">
+    <p v-if="isLoading" class="text-(--color-text-secondary)" role="status">
+      {{ t('content.loading') }}
+    </p>
+    <p v-else-if="hasError" class="text-(--color-text-secondary)" role="alert">
+      {{ t('content.loadError') }}
+    </p>
+    <p v-else-if="!profile || !featuredProjects?.length" class="text-(--color-text-secondary)">
+      {{ t('content.empty') }}
+    </p>
+    <template v-else>
+      <header class="max-w-3xl">
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ profile.name }}</h1>
+        <p class="mt-4 text-xl text-(--color-text-secondary)">
+          {{ profile.headline[locale] }}
+        </p>
+        <p class="mt-4 max-w-2xl leading-7 text-(--color-text-secondary)">
+          {{ profile.summary[locale] }}
+        </p>
+      </header>
 
-      <div class="home__content">
-        <HelloWorld msg="You did it!" />
-
-        <div class="home__nav">
-          <RouterLink
-            active-class="home__nav-link--active"
-            class="home__nav-link"
-            :to="{ name: 'home', params: { locale: locale } }"
+      <section :aria-label="t('home.featuredProjects')" class="mt-12">
+        <h2 class="text-2xl font-semibold tracking-tight">
+          {{ t('home.featuredProjects') }}
+        </h2>
+        <ul class="mt-6 grid gap-5 md:grid-cols-2">
+          <li
+            v-for="project in featuredProjects"
+            :key="project.id"
+            class="rounded-2xl border border-(--color-border) p-5"
           >
-            Home
-          </RouterLink>
-          <RouterLink
-            active-class="home__nav-link--active"
-            class="home__nav-link"
-            :to="{ name: 'about', params: { locale: locale } }"
-          >
-            About
-          </RouterLink>
-        </div>
-      </div>
-    </div>
-
-    <TheWelcome />
-  </div>
+            <h3 class="text-lg font-medium">
+              <RouterLink
+                class="transition-colors hover:text-(--color-accent)"
+                :to="{
+                  name: 'project-detail',
+                  params: { locale, slug: project.slug }
+                }"
+              >
+                {{ project.name[locale] }}
+              </RouterLink>
+            </h3>
+            <p class="mt-2 leading-7 text-(--color-text-secondary)">
+              {{ project.summary[locale] }}
+            </p>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </section>
 </template>
-
-<style scoped>
-.home__header {
-  line-height: 1.5;
-  height: 100%;
-}
-
-.home__logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-.home__nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-.home__nav-link--active {
-  color: var(--color-text);
-}
-
-.home__nav-link--active:hover {
-  background-color: transparent;
-}
-
-.home__nav-link {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-.home__nav-link:first-of-type {
-  border: 0;
-}
-</style>
