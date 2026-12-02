@@ -48,12 +48,13 @@ Professional-grade content is stored in TypeScript models with language-specific
 
 | Token                     | Light     | Dark      |
 | ------------------------- | --------- | --------- |
-| `--color-background`      | `#f8f8f6` | `#171916` |
-| `--color-background-soft` | `#ffffff` | `#20231f` |
-| `--color-text`            | `#20211f` | `#f0f1ed` |
-| `--color-text-muted`      | `#686a65` | `#b0b3ac` |
-| `--color-border`          | `#e4e5e1` | `#373b35` |
-| `--color-accent`          | `#356653` | `#9ac8ae` |
+| `--color-background`      | `#deded5` | `#272525` |
+| `--color-background-soft` | `#efefeb` | `#131212` |
+| `--color-text`            | `#23231b` | `#ebeaea` |
+| `--color-text-secondary`  | `#444435` | `#cecbcb` |
+| `--color-text-muted`      | `#5a5a46` | `#bbb7b7` |
+| `--color-border`          | `#b3b39e` | `#595555` |
+| `--color-accent`          | `#b13200` | `#ff5714` |
 
 Components should use these semantic tokens rather than hard-coded theme colors.
 
@@ -88,7 +89,7 @@ Use Tailwind CSS's default mobile-first breakpoints; do not define a separate br
 
 ## Content
 
-Views consume an asynchronous `ContentService`. The initial provider retrieves local TypeScript-based data.
+Views consume the asynchronous `ContentService` through the shared `useAsyncContent` composable and must not import modules from `src/data/`. The initial local provider retrieves TypeScript-based data; views select localized fields using the active locale. The composable exposes loading and error states and ignores stale results when requests overlap. Keep this read-only, route-level content out of Pinia; use stores only when shared mutable client state requires them.
 
 ## Views
 

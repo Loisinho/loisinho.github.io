@@ -1,15 +1,15 @@
 import { createI18n } from 'vue-i18n';
 
+import type { LocaleCode, SkillCategory } from '@/types/portfolio';
 import enMessages from './locales/en.json';
 import esMessages from './locales/es.json';
 
-export type SupportedLocale = 'es' | 'en';
+export type SupportedLocale = LocaleCode;
 
 export type PlaceholderPage = 'experience' | 'skills' | 'projects' | 'projectDetail' | 'contact';
 
 export interface PageMessages {
   title: string;
-  description: string;
 }
 
 export interface MessageSchema {
@@ -31,6 +31,22 @@ export interface MessageSchema {
     copyright: string;
     backToTop: string;
   };
+  home: {
+    featuredProjects: string;
+  };
+  about: {
+    moreInfo: string;
+  };
+  content: {
+    loading: string;
+    loadError: string;
+    empty: string;
+    current: string;
+    liveProject: string;
+    repository: string;
+    email: string;
+  };
+  skillCategories: Record<SkillCategory, string>;
   placeholder: Record<PlaceholderPage, PageMessages>;
   notFound: {
     title: string;

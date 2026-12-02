@@ -17,26 +17,44 @@
     "copyright": "© {year} Portfolio",
     "backToTop": "Back to top"
   },
+  "home": {
+    "featuredProjects": "Featured projects"
+  },
+  "about": {
+    "moreInfo": "More information"
+  },
+  "content": {
+    "loading": "Loading content...",
+    "loadError": "Content could not be loaded. Please try again later.",
+    "empty": "No content is available yet.",
+    "current": "Present",
+    "liveProject": "Visit project",
+    "repository": "View source code",
+    "email": "Send an email"
+  },
+  "skillCategories": {
+    "languages": "Languages",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "tools": "Tools",
+    "soft-skills": "Soft skills",
+    "other": "Other"
+  },
   "placeholder": {
     "experience": {
-      "title": "Experience",
-      "description": "A detailed overview of professional experience will be available here soon."
+      "title": "Experience"
     },
     "skills": {
-      "title": "Skills",
-      "description": "A curated overview of skills and technologies will be available here soon."
+      "title": "Skills"
     },
     "projects": {
-      "title": "Projects",
-      "description": "Selected work and project details will be available here soon."
+      "title": "Projects"
     },
     "projectDetail": {
-      "title": "Project details",
-      "description": "Details for this project are being prepared."
+      "title": "Project details"
     },
     "contact": {
-      "title": "Contact",
-      "description": "Contact details and professional links will be available here soon."
+      "title": "Contact"
     }
   },
   "notFound": {
