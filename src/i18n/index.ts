@@ -2,8 +2,9 @@ import { createI18n } from 'vue-i18n';
 
 import enMessages from './locales/en.json';
 import esMessages from './locales/es.json';
+import type { LocaleCode } from '@/types/portfolio';
 
-export type SupportedLocale = 'es' | 'en';
+export type SupportedLocale = LocaleCode;
 
 export type PlaceholderPage = 'experience' | 'skills' | 'projects' | 'projectDetail' | 'contact';
 
