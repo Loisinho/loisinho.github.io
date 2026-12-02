@@ -2,7 +2,64 @@
   "navigation": {
     "home": "Inicio",
     "about": "Sobre mí",
+    "experience": "Experiencia",
+    "skills": "Habilidades",
     "projects": "Proyectos",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "label": "Navegación principal",
+    "skipToContent": "Saltar al contenido",
+    "switchToEnglish": "Cambiar idioma a inglés",
+    "switchToSpanish": "Cambiar idioma a español",
+    "switchToLight": "Cambiar al tema claro",
+    "switchToDark": "Cambiar al tema oscuro"
+  },
+  "footer": {
+    "copyright": "© {year} Portafolio",
+    "backToTop": "Volver arriba"
+  },
+  "home": {
+    "featuredProjects": "Proyectos destacados"
+  },
+  "about": {
+    "moreInfo": "Más información"
+  },
+  "content": {
+    "loading": "Cargando contenido...",
+    "loadError": "No se pudo cargar el contenido. Inténtalo de nuevo más tarde.",
+    "empty": "Todavía no hay contenido disponible.",
+    "current": "Actualidad",
+    "liveProject": "Visitar proyecto",
+    "repository": "Ver código fuente",
+    "email": "Enviar un correo electrónico"
+  },
+  "skillCategories": {
+    "languages": "Lenguajes",
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "tools": "Herramientas",
+    "soft-skills": "Habilidades interpersonales",
+    "other": "Otros"
+  },
+  "placeholder": {
+    "experience": {
+      "title": "Experiencia"
+    },
+    "skills": {
+      "title": "Habilidades"
+    },
+    "projects": {
+      "title": "Proyectos"
+    },
+    "projectDetail": {
+      "title": "Detalles del proyecto"
+    },
+    "contact": {
+      "title": "Contacto"
+    }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o puede que se haya movido.",
+    "home": "Volver al inicio"
   }
 }

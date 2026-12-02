@@ -15,8 +15,7 @@ src/
 ├── app/                # application composition and configuration
 ├── assets/             # processed images, fonts and resources
 ├── components/
-│   ├── common/         # shared components
-│   └── navigation/     # navigation and language/theme selector
+│   └── common/         # shared components, navigation and language/theme selector
 ├── composables/        # reusable Vue logic
 ├── data/               # typed and localized local content
 ├── features/           # complex functionalities, should they arise
@@ -36,7 +35,7 @@ tests/
 ## Routes
 
 - `/` redirects to `/es`.
-- `/es`, `/en`, `/en/about`, `/en/experience`, `/en/skills`, `/en/projects`, `/en/projects/:slug`, `/en/contact`.
+- `/:locale(es|en)?` and its child routes `about`, `experience`, `skills`, `projects`, `projects/:slug`, `contact`.
 - Unknown routes display a localized 404 page.
 
 ## Internationalization
@@ -45,11 +44,52 @@ Professional-grade content is stored in TypeScript models with language-specific
 
 ## Themes
 
-`light` y `dark` themes, controlled by an explicit and persisted preference. Semantic tokens for color, surface, text, border and accent.
+`light` and `dark` themes, controlled by an explicit and persisted preference. Define semantic color tokens in `src/assets/base.css`:
+
+| Token                     | Light     | Dark      |
+| ------------------------- | --------- | --------- |
+| `--color-background`      | `#deded5` | `#272525` |
+| `--color-background-soft` | `#efefeb` | `#131212` |
+| `--color-text`            | `#23231b` | `#ebeaea` |
+| `--color-text-secondary`  | `#444435` | `#cecbcb` |
+| `--color-text-muted`      | `#5a5a46` | `#bbb7b7` |
+| `--color-border`          | `#b3b39e` | `#595555` |
+| `--color-accent`          | `#b13200` | `#ff5714` |
+
+Components should use these semantic tokens rather than hard-coded theme colors.
+
+## Visual System
+
+### Typography
+
+Use the system sans-serif stack beginning with Inter, as defined in `src/assets/base.css`. The body defaults to `16px` with a `1.6` line height. Use this type scale for interface text and headings:
+
+| Token  | Size   |
+| ------ | ------ |
+| `xs`   | `12px` |
+| `sm`   | `14px` |
+| `base` | `16px` |
+| `lg`   | `18px` |
+| `xl`   | `20px` |
+| `2xl`  | `24px` |
+| `3xl`  | `30px` |
+| `4xl`  | `36px` |
+
+### Breakpoints
+
+Use Tailwind CSS's default mobile-first breakpoints; do not define a separate breakpoint scale:
+
+| Prefix | Minimum width |
+| ------ | ------------- |
+| `sm`   | `640px`       |
+| `md`   | `768px`       |
+| `lg`   | `1024px`      |
+| `xl`   | `1280px`      |
+| `2xl`  | `1536px`      |
 
 ## Content
 
-Views consume an asynchronous `ContentService`. The initial provider retrieves local TypeScript-based data.
+Views consume the asynchronous `ContentService` through the shared `useAsyncContent` composable and must not import modules from `src/data/`. The initial local provider retrieves TypeScript-based data; views select localized fields using the active locale. The composable exposes loading and error states and ignores stale results when requests overlap. Keep this read-only, route-level content out of Pinia; use stores only when shared mutable client state requires them.
 
 ## Views
 

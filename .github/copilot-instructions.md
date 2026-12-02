@@ -18,6 +18,7 @@ Professional portfolio for a web developer. It should showcase experience, skill
 - Use standard Vue `<template>` syntax by default. Use JSX/TSX only for highly dynamic, programmatic render functions.
 - Responsive design; Prioritize a mobile-first approach.
 - Use Tailwind CSS utility classes for component layout, spacing and typography. Reserve SCSS strictly for CSS custom properties, global resets and complex keyframe animations. Avoid `<style scoped lang="scss">` if Tailwind utilities can achieve the same result.
+- Use Block, Element, Modifier methodology (BEM) naming for custom classes in HTML and CSS.
 - Initial professional content stored in typed TypeScript modules in `src/data/`.
 - All tests go into the `/tests` directory.
 - Respect the project's structure and format.

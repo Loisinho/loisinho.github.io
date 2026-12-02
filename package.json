@@ -11,7 +11,7 @@
     "test:e2e": "playwright test",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "lint": "run-s \"lint:*\"",
+    "lint": "run-s lint:oxlint lint:eslint",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "lint:check": "run-s \"lint:*:check\"",
@@ -25,6 +25,7 @@
     "pinia": "^4.0.3",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.42",
+    "vue-i18n": "^11.4.24",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
