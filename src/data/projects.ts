@@ -43,8 +43,8 @@ export const projects: readonly Project[] = [
     endDate: '2022-05'
   },
   {
-    id: 'mbuxan-gender-violence-system',
-    slug: 'mbuxan-gender-violence-system',
+    id: 'mmbuxan-gender-violence-system',
+    slug: 'mmbuxan-gender-violence-system',
     name: {
       es: 'Sistema confidencial de gestión',
       en: 'Confidential management system'
