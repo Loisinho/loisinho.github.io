@@ -51,6 +51,12 @@ Inspect the actual workspace changes (`git status` and `git diff` via terminal, 
    - Flag any suggestion or import of a new third-party library when native browser APIs or existing stack utilities (Vue, Pinia, Vue Router, Tailwind) suffice.
    - In `/tests`, verify that Vitest/Playwright tests rely on accessible locators (`getByRole`, `getByText`) rather than brittle CSS/Tailwind class selectors.
 
+8. **Git Workflow:**
+   - Verify that changes belong to the current task branch.
+   - Verify that no unrelated or user-owned changes are included.
+   - Verify that staged changes contain only intended files.
+   - Verify that the implementation is ready for an atomic commit.
+
 # Output Format
 
 Group your findings by severity. For each issue, use this compact structure:
