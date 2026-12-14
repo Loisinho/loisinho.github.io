@@ -8,9 +8,24 @@ Professional portfolio for a web developer. It should showcase experience, skill
 - JSX Support, Vue Router, Vue I18n and Pinia.
 - Vitest for unit testing.
 - Playwright for E2E workflows.
-- ESLint and Prettier.
+- Oxlint, ESLint and Prettier.
 - Tailwind CSS for styling and visual tokens.
 - SASS preprocessor (SCSS syntax) for global styles and utilities.
+
+## Commands & Validation
+
+Use **npm** as the package manager and run **only** the scripts defined in `package.json`:
+
+- **Type-check:** `npm run type-check`
+- **Unit tests:** `npm run test:unit:run`
+- **E2E tests:** `npm run test:e2e`
+- **Lint non-mutating:** `npm run lint:check`
+- **Lint auto-fix:** `npm run lint`
+- **Format non-mutating:** `npm run format:check`
+- **Format auto-fix:** `npm run format`
+- **Build verification:** `npm run build`
+
+Before finishing any task, run `npm run format`, `npm run lint`, `npm run type-check`, `npm run test:unit:run`, `npm run test:e2e`, and `npm run build` to guarantee zero issues.
 
 ## Conventions
 
@@ -28,3 +43,4 @@ Professional portfolio for a web developer. It should showcase experience, skill
 ## Restrictions
 
 - **DO NOT** install or suggest new libraries without first checking whether an equivalent utility already exists within the project.
+- **DO NOT** replace npm scripts with direct CLI invocations.
