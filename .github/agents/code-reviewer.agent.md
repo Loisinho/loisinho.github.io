@@ -2,7 +2,6 @@
 name: Code Reviewer
 description: Independently reviews the implementation diff against the approved plan and project requirements without editing files.
 target: github-copilot
-model: auto
 user-invocable: false
 tools: [execute, read, search]
 ---

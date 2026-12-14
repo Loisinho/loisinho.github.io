@@ -17,13 +17,14 @@ Use this skill when the user requests a Git workflow action. For ordinary implem
 
 ## Branch Management
 
-- Naming convention: `<type>/<short-description>`
+- Always create the new branch starting from `origin/develop`.
+- Naming convention: `<type>/<short-description>`.
 - Allowed types: `feat`, `fix`, `test`, `refactor`, `docs` and `chore`.
 
 ## Commit Management
 
 - Commit only with explicit user authorization, after required checks pass and any required review is approved.
-- Use an atomic Conventional Commit with an imperative subject: `<type>(<scope>): <description>`
+- Use an atomic Conventional Commit with an imperative subject: `<type>(<scope>): <description>`.
 - Allowed types: `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `perf`, `build`, `ci`, `chore`.
 - Inspect the staged diff and confirm it contains only authorized task changes.
 - Do not commit secrets, credentials, environment files, or generated artifacts unless explicitly required.
@@ -32,7 +33,7 @@ Use this skill when the user requests a Git workflow action. For ordinary implem
 
 - Push, create, or merge a pull request only with explicit user authorization.
 - Only create a PR after the task has been committed and all required checks pass.
-- PR title: `<type>(<scope>): <description>`
+- PR title: `<type>(<scope>): <description>`.
 - PR description must contain a Summary (What was implemented), the Changes (Main technical modificatiions) and Related task or issue (when available).
 - Use available GitHub tooling; if unavailable, prepare the title and description for the user. Do not invent issue references.
 

@@ -7,7 +7,7 @@
     --color-text-secondary: #444435;
     --color-text-muted: #5a5a46;
     --color-border: #b3b39e;
-    --color-accent: #b13200;
+    --color-accent: #ff5714;
   }
 
   :root[data-theme='dark'] {
