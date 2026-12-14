@@ -1,4 +1,4 @@
-# Global Context - Web Developer Portfolio
+# Project Instructions - Web Developer Portfolio
 
 ## Description & Tech Stack
 
@@ -14,7 +14,7 @@ Professional portfolio for a web developer. It should showcase experience, skill
 
 ## Commands & Validation
 
-Use **npm** as the package manager and run **only** the scripts defined in `package.json`:
+Before finishing any task, run relevant checks and report anything not run to guarantee zero issues. Use **npm** as the package manager and run **only** the scripts defined in `package.json`:
 
 - **Type-check:** `npm run type-check`
 - **Unit tests:** `npm run test:unit:run`
@@ -25,20 +25,18 @@ Use **npm** as the package manager and run **only** the scripts defined in `pack
 - **Format auto-fix:** `npm run format`
 - **Build verification:** `npm run build`
 
-Before finishing any task, run `npm run format`, `npm run lint`, `npm run type-check`, `npm run test:unit:run`, `npm run test:e2e`, and `npm run build` to guarantee zero issues.
-
 ## Git & Collaboration
 
 - Follow the `git-workflow` skill for branch, commit and pull request operations.
-- Keep all Git metadata, branch names, commit messages and PR content in English.
-- Never commit, push, create PRs or merge without explicit user authorization.
+- Keep Git metadata, branch names, commit messages, and PR content in English.
 - Preserve all pre-existing user changes and never discard uncommitted work.
+- Do not commit, push, create or merge a pull request without explicit user authorization.
 
 ## Conventions
 
-- Composition API and `<script setup lang="ts">` for Vue components.
-- Use standard Vue `<template>` syntax by default. Use JSX/TSX only for highly dynamic, programmatic render functions.
-- Responsive design; Prioritize a mobile-first approach.
+- Use composition API and `<script setup lang="ts">` for Vue components.
+- Prefer standard Vue `<template>` syntax by default. Use JSX/TSX only for highly dynamic, programmatic render functions.
+- Build responsive layouts mobile-first.
 - Use Tailwind CSS utility classes for component layout, spacing and typography. Reserve SCSS strictly for CSS custom properties, global resets and complex keyframe animations. Avoid `<style scoped lang="scss">` if Tailwind utilities can achieve the same result.
 - Use Block, Element, Modifier methodology (BEM) naming for custom classes in HTML and CSS.
 - Initial professional content stored in typed TypeScript modules in `src/data/`.
@@ -51,3 +49,4 @@ Before finishing any task, run `npm run format`, `npm run lint`, `npm run type-c
 
 - **DO NOT** install or suggest new libraries without first checking whether an equivalent utility already exists within the project.
 - **DO NOT** replace npm scripts with direct CLI invocations.
+- **NEVER** commit, push, create PRs or merge without explicit user authorization.

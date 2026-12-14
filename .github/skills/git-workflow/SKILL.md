@@ -1,98 +1,40 @@
 ---
 name: git-workflow
-description: Manages Git branches, conventional commits and pull requests. Use when starting implementation tasks, preparing reviewed changes for commits, or publishing completed work.
+description: Guides explicitly requested Git branch, commit, and pull request workflows while protecting existing work.
 ---
 
 # Git Workflow
 
+Use this skill when the user requests a Git workflow action. For ordinary implementation, preserve the current branch and do not stage or publish changes.
+
 ## General Rules
 
-- Use Git for version control.
-- Do not install additional Git tooling or dependencies.
-- Never use `git add .` or `git add -A` without inspecting the complete working tree first.
-- Never amend, rewrite or delete existing commits unless explicitly requested.
-- Never force-push.
+- Inspect `git status --short`, the current branch, and staged and unstaged diffs. Preserve user changes and keep task changes separate.
+- Do not move uncommitted changes to another branch. Create or switch branches only when the user requests it or the workflow explicitly requires it and the working tree is safe.
+- Never amend, rewrite, delete existing commits, or force-push.
+- Never use `git add .` or `git add -A`; stage only named, reviewed task files when staging is requested.
+- Use lowercase kebab-case.
 
 ## Branch Management
 
-Rules:
-
-- Use lowercase kebab-case.
-- Never create a branch if doing so would require abandoning or moving uncommitted user changes.
-
-Naming conventions:
-
-- `feat/<short-description>`
-- `fix/<short-description>`
-- `test/<short-description>`
-- `refactor/<short-description>`
-- `docs/<short-description>`
-- `chore/<short-description>`
-
-Before implementation:
-
-1. Inspect `git status --short` and `git branch --show-current`.
-2. Preserve any pre-existing user changes.
-3. If already on an appropriate task branch, reuse it.
-4. Otherwise, create a new branch from the current base branch.
+- Naming convention: `<type>/<short-description>`
+- Allowed types: `feat`, `fix`, `test`, `refactor`, `docs` and `chore`.
 
 ## Commit Management
 
-Rules:
-
-- Use imperative, concise descriptions.
-- Keep commits atomic and logically independent.
-- Do not mix unrelated changes.
-- Stage only explicitly selected files.
-- Never commit if the reviewer reports CRITICAL or WARNING findings.
-- Never commit secrets, credentials, environment files or generated artifacts unless explicitly required.
-
-Commits must follow Conventional Commits:
-
-`<type>(<scope>): <description>`.
-
-Allowed types are:
-
-- `feat`
-- `fix`
-- `test`
-- `refactor`
-- `docs`
-- `style`
-- `perf`
-- `build`
-- `ci`
-- `chore`
-
-Before committing:
-
-1. Verify that the reviewer has explicitly approved the current diff.
-2. Run the required project validations.
-3. Inspect `git status` and `git diff --cached`.
-4. Confirm that only task-related files are staged.
-5. Generate a Conventional Commit message.
-6. Ask for user confirmation before executing `git commit`.
+- Commit only with explicit user authorization, after required checks pass and any required review is approved.
+- Use an atomic Conventional Commit with an imperative subject: `<type>(<scope>): <description>`
+- Allowed types: `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `perf`, `build`, `ci`, `chore`.
+- Inspect the staged diff and confirm it contains only authorized task changes.
+- Do not commit secrets, credentials, environment files, or generated artifacts unless explicitly required.
 
 ## Pull Request Management
 
-Rules:
-
-- Only create a PR after the task has been committed and all required validations pass.
-- Never push without explicit user authorization.
-- Never create or merge a PR without explicit user authorization.
-- Never invent issue numbers or references.
-- Use the existing GitHub integration or available Git tooling.
-- If no supported GitHub integration is available, prepare the PR title and description for the user.
-
-PR title:
-
-`<type>(<scope>): <description>`
-
-PR description must contain:
-
-- Summary: What was implemented.
-- Changes: Main technical modifications.
-- Related task or issue, when available.
+- Push, create, or merge a pull request only with explicit user authorization.
+- Only create a PR after the task has been committed and all required checks pass.
+- PR title: `<type>(<scope>): <description>`
+- PR description must contain a Summary (What was implemented), the Changes (Main technical modificatiions) and Related task or issue (when available).
+- Use available GitHub tooling; if unavailable, prepare the title and description for the user. Do not invent issue references.
 
 ## Completion Report
 
