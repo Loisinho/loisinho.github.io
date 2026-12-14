@@ -2,7 +2,6 @@
 name: Code Builder
 description: Implements the Frontend Architect's approved plan and reports changes and validation evidence.
 target: github-copilot
-model: auto
 user-invocable: false
 tools: [execute, read, edit, search]
 skills: [git-workflow]

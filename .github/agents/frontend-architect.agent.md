@@ -2,7 +2,6 @@
 name: Frontend Architect
 description: Plans frontend changes, delegates implementation and independent review, and owns the bounded correction loop.
 target: github-copilot
-model: auto
 tools: [execute, read, edit, search, agent]
 ---
 
