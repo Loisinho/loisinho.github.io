@@ -27,6 +27,13 @@ Use **npm** as the package manager and run **only** the scripts defined in `pack
 
 Before finishing any task, run `npm run format`, `npm run lint`, `npm run type-check`, `npm run test:unit:run`, `npm run test:e2e`, and `npm run build` to guarantee zero issues.
 
+## Git & Collaboration
+
+- Follow the `git-workflow` skill for branch, commit and pull request operations.
+- Keep all Git metadata, branch names, commit messages and PR content in English.
+- Never commit, push, create PRs or merge without explicit user authorization.
+- Preserve all pre-existing user changes and never discard uncommitted work.
+
 ## Conventions
 
 - Composition API and `<script setup lang="ts">` for Vue components.
