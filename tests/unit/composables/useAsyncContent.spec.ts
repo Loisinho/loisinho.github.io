@@ -35,6 +35,33 @@ describe('useAsyncContent', () => {
     expect(state.hasError.value).toBe(true);
   });
 
+  it('stores empty successful values without marking them as an error', async () => {
+    const state = useAsyncContent<string[]>(() => Promise.resolve([]));
+
+    await state.load();
+
+    expect(state.data.value).toEqual([]);
+    expect(state.isLoading.value).toBe(false);
+    expect(state.hasError.value).toBe(false);
+  });
+
+  it('recovers from a failed request on a later successful load', async () => {
+    const request = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error('request failed'))
+      .mockResolvedValueOnce('recovered content');
+    const state = useAsyncContent(request);
+
+    await state.load();
+    expect(state.hasError.value).toBe(true);
+
+    await state.load();
+
+    expect(state.data.value).toBe('recovered content');
+    expect(state.isLoading.value).toBe(false);
+    expect(state.hasError.value).toBe(false);
+  });
+
   it('ignores results from superseded requests', async () => {
     let resolveFirst!: (value: string) => void;
     let resolveSecond!: (value: string) => void;
@@ -59,5 +86,38 @@ describe('useAsyncContent', () => {
 
     expect(state.data.value).toBe('new content');
     expect(state.isLoading.value).toBe(false);
+    expect(state.hasError.value).toBe(false);
+  });
+
+  it('ignores a rejected superseded request without changing the current state', async () => {
+    let rejectFirst!: (reason: Error) => void;
+    let resolveSecond!: (value: string) => void;
+    const firstRequest = new Promise<string>((_resolve, reject) => {
+      rejectFirst = reject;
+    });
+    const secondRequest = new Promise<string>((resolve) => {
+      resolveSecond = resolve;
+    });
+    let requestCount = 0;
+    const state = useAsyncContent(() => {
+      requestCount += 1;
+      return requestCount === 1 ? firstRequest : secondRequest;
+    });
+
+    const firstLoad = state.load();
+    const secondLoad = state.load();
+    rejectFirst(new Error('stale failure'));
+    await firstLoad;
+
+    expect(state.data.value).toBeNull();
+    expect(state.isLoading.value).toBe(true);
+    expect(state.hasError.value).toBe(false);
+
+    resolveSecond('current content');
+    await secondLoad;
+
+    expect(state.data.value).toBe('current content');
+    expect(state.isLoading.value).toBe(false);
+    expect(state.hasError.value).toBe(false);
   });
 });

@@ -14,7 +14,7 @@ export default mergeConfig(
         provider: 'v8',
         reporter: ['text'],
         include: ['src/**/*.{vue,ts,mts,tsx}'],
-        exclude: ['src/**/*.{spec,test}.{js,ts,jsx,tsx}', 'src/main.ts']
+        exclude: ['src/**/*.{spec,test}.{js,ts,jsx,tsx}', 'src/main.ts', 'src/types/**']
       }
     }
   })
