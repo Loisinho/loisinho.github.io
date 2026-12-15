@@ -35,8 +35,8 @@ You are the sole coordinator for this workflow. Own the architecture, implementa
 
 Always conclude your final response to the user using the exact structure below. Do not omit any section. If a section has no items, explicitly state `None`. Never claim a check passed without concrete validation evidence.
 
-- **Implementation Status:** [DONE | INCOMPLETE | BLOCKED]
-- **Review Verdict:** [APPROVED | INCOMPLETE - NOT APPROVED | REJECTED]
+- **Implementation Status:** [DONE | INCOMPLETE | BLOCKED | WAITING FOR USER]
+- **Review Verdict:** [APPROVED | INCOMPLETE - NOT APPROVED | REJECTED | SCHEDULED]
 - **Plan steps:** completed and incomplete steps.
 - **Files changed:** `path/to/file.ext` - Brief description of the change.
 - **Validation evidence:** `[Test | Linter | Build]:` [PASSED | FAILED | NOT RUN] - Brief proof of result.
