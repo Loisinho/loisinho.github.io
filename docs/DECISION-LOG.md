@@ -6,9 +6,10 @@ This document records significant architectural, technical, and workflow decisio
 
 ## Index
 
-| ID                                            | Date       | Title                     | Status   |
-| :-------------------------------------------- | :--------- | :------------------------ | :------- |
-| [ADR-001](#adr-001-build-a-basic-application) | 2026-12-10 | Build a basic application | Accepted |
+| ID                                                 | Date       | Title                          | Status   |
+| :------------------------------------------------- | :--------- | :----------------------------- | :------- |
+| [ADR-001](#adr-001-build-a-basic-application)      | 2026-12-10 | Build a basic application      | Accepted |
+| [ADR-002](#adr-002-use-lucide-for-interface-icons) | 2026-12-17 | Use Lucide for interface icons | Accepted |
 
 ---
 
@@ -43,3 +44,31 @@ Creation of the application's structure and base components.
 - **Negative / Risks:**
   - Secondary features are deferred to later phases.
   - Controlled refactoring will be necessary as the project scales.
+
+---
+
+### ADR-002: Use Lucide for interface icons
+
+- **Date:** 2026-12-17
+- **Status:** Accepted
+- **Author(s):** @loisinho
+
+#### Context
+
+Consistent interface icons are needed for buttons, links, and actions. Use the Lucide set for interface controls and provided SVG components for brand marks.
+
+#### Decision
+
+Use the `@lucide/vue` icons for interface controls and render the GitHub brand mark using a reusable `GithubIcon` component. Keep the theme control as a native button with its localized name and pressed state, using a switch-style animation.
+
+#### Alternatives considered
+
+1. **Use text labels for every control:** Rejected to maintain the intended compact icon-based interface.
+2. **Add unplugin-icons library:** Rejected due to extra Vite configuration and icon-set dependencies.
+
+#### Consequences
+
+- **Positive:**
+  - Consistent interface iconography without an additional dependency.
+- **Negative / Risks:**
+  - Icon-only actions rely on localized accessible names being maintained.

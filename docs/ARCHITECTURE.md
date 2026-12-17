@@ -54,11 +54,15 @@ Professional-grade content is stored in TypeScript models with language-specific
 | `--color-text-secondary`  | `#444435` | `#cecbcb` |
 | `--color-text-muted`      | `#5a5a46` | `#bbb7b7` |
 | `--color-border`          | `#b3b39e` | `#595555` |
-| `--color-accent`          | `#b13200` | `#ff5714` |
+| `--color-accent`          | `#ff5714` | `#ff5714` |
 
 Components should use these semantic tokens rather than hard-coded theme colors.
 
 ## Visual System
+
+### Interface Icons
+
+Use the shared `@lucide/vue` icon set for interface icons, and render brand marks through reusable components using its provided SVG.
 
 ### Typography
 
