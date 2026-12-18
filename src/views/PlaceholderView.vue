@@ -259,28 +259,24 @@ watch(
     </div>
 
     <ul v-else-if="props.page === 'projects' && projects" class="mt-8 grid gap-5 md:grid-cols-2">
-      <li
-        v-for="projectItem in projects"
-        :key="projectItem.id"
-        class="rounded-2xl border border-(--color-border) p-5"
-      >
-        <h2 class="text-xl font-medium">
-          <RouterLink
-            class="transition-colors hover:text-(--color-accent)"
-            :to="{
-              name: 'project-detail',
-              params: { locale, slug: projectItem.slug }
-            }"
-          >
+      <li v-for="projectItem in projects" :key="projectItem.id">
+        <RouterLink
+          class="group block h-full rounded-2xl border border-(--color-border) p-5 transition-colors hover:border-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+          :to="{
+            name: 'project-detail',
+            params: { locale, slug: projectItem.slug }
+          }"
+        >
+          <h2 class="text-xl font-medium transition-colors group-hover:text-(--color-accent)">
             {{ projectItem.name[locale] }}
-          </RouterLink>
-        </h2>
-        <p class="mt-2 leading-7 text-(--color-text-secondary)">
-          {{ projectItem.summary[locale] }}
-        </p>
-        <p class="mt-3 text-sm text-(--color-text-muted)">
-          {{ projectItem.technologies.join(' · ') }}
-        </p>
+          </h2>
+          <p class="mt-2 leading-7 text-(--color-text-secondary)">
+            {{ projectItem.summary[locale] }}
+          </p>
+          <p class="mt-3 text-sm text-(--color-text-muted)">
+            {{ projectItem.technologies.join(' · ') }}
+          </p>
+        </RouterLink>
       </li>
     </ul>
 
@@ -323,10 +319,10 @@ watch(
       <p v-if="profile.location" class="mt-4 text-(--color-text-secondary)">
         {{ profile.location[locale] }}
       </p>
-      <ul class="mt-4 flex flex-col flex-wrap gap-4">
+      <ul class="mt-8 flex flex-col flex-wrap gap-4">
         <li v-if="profile.email">
           <a
-            class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
+            class="rounded-sm inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
             :href="`mailto:${profile.email}`"
           >
             <Mail aria-hidden="true" class="size-4" />
@@ -335,7 +331,7 @@ watch(
         </li>
         <li v-for="link in profile.socialLinks" :key="link.url">
           <a
-            class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
+            class="rounded-sm inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
             :href="link.url"
             rel="noopener noreferrer"
             target="_blank"

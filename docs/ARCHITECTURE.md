@@ -66,7 +66,7 @@ Use the shared `@lucide/vue` icon set for interface icons, and render brand mark
 
 ### Typography
 
-Use the system sans-serif stack beginning with Inter, as defined in `src/assets/base.css`. The body defaults to `16px` with a `1.6` line height. Use this type scale for interface text and headings:
+Use the self-hosted Montserrat font for body text, followed by the fallbacks defined in `src/assets/base.css`. The body defaults to `16px` with a `1.6` line height. Use this type scale for interface text and headings:
 
 | Token  | Size   |
 | ------ | ------ |

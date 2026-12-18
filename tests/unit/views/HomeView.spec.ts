@@ -2,13 +2,13 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import HomeView from '@/views/HomeView.vue';
-import i18n from '@/i18n';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
-import { contentService } from '@/services';
-import type { ContentService } from '@/services';
+import i18n from '@/i18n';
 import router from '@/router';
+import type { ContentService } from '@/services';
+import { contentService } from '@/services';
+import HomeView from '@/views/HomeView.vue';
 
 vi.mock('@/services', () => ({
   contentService: {
@@ -83,7 +83,9 @@ describe('HomeView', () => {
     const english = await mountHome('/en');
     expect(english.text()).toContain(profile.headline.en);
     expect(english.text()).toContain(projects[0]!.summary.en);
-    expect(english.get('a[href="/en/projects/plexus-nextbpm"]').text()).toBe(projects[0]!.name.en);
+    const enLink = english.get('a[href="/en/projects/plexus-nextbpm"]');
+    expect(enLink.find('h3').text()).toBe(projects[0]!.name.en);
+    expect(enLink.find('p').text()).toBe(projects[0]!.summary.en);
     english.unmount();
   });
 
