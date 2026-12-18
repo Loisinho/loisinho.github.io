@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Mail } from '@lucide/vue';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
+import GithubIcon from '@/components/common/icons/GithubIcon.vue';
 import { useAsyncContent } from '@/composables/useAsyncContent';
 import type { SupportedLocale } from '@/i18n';
 import { contentService } from '@/services';
@@ -315,22 +317,30 @@ watch(
     </article>
 
     <div v-else-if="props.page === 'contact' && profile" class="mt-8">
-      <p v-if="profile.email" class="text-(--color-text-secondary)">
-        <a
-          class="text-(--color-accent) underline-offset-4 hover:underline"
-          :href="`mailto:${profile.email}`"
-        >
-          {{ t('content.email') }}
-        </a>
+      <p class="text-xl text-(--color-text-secondary)">
+        {{ profile.name }}
       </p>
-      <ul class="mt-4 flex flex-wrap gap-4">
+      <p v-if="profile.location" class="mt-4 text-(--color-text-secondary)">
+        {{ profile.location[locale] }}
+      </p>
+      <ul class="mt-4 flex flex-col flex-wrap gap-4">
+        <li v-if="profile.email">
+          <a
+            class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
+            :href="`mailto:${profile.email}`"
+          >
+            <Mail aria-hidden="true" class="size-4" />
+            {{ t('content.email') }}
+          </a>
+        </li>
         <li v-for="link in profile.socialLinks" :key="link.url">
           <a
-            class="text-(--color-accent) underline-offset-4 hover:underline"
+            class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
             :href="link.url"
             rel="noopener noreferrer"
             target="_blank"
           >
+            <GithubIcon v-if="link.url.includes('github.com')" aria-hidden="true" class="size-4" />
             {{ link.label }}
           </a>
         </li>

@@ -1,13 +1,14 @@
 ---
 name: new-feature
-description: Scaffold a portfolio component or section with typed data, i18n keys, and unit test
+description: Add a portfolio feature using existing Vue, typed-content, i18n, and testing patterns.
 disable-model-invocation: true
 ---
 
-Create or update the requested portfolio feature following these strict steps:
+Implement the requested portfolio feature using the relevant project instructions and existing patterns.
 
-1. If new data is required, define or update its TypeScript interface and add the entries in `src/data/`.
-2. Add any required translation keys to the locale files.
-3. Implement the Vue component using `<script setup lang="ts">`, mobile-first Tailwind classes, and minimal semantic HTML.
-4. Create a foundational unit test in `/tests/unit/` verifying rendering and key interactions.
-5. Modify the minimum number of files necessary.
+1. Inspect the related views, components, data types, locales, tests, and project instructions before choosing an implementation.
+2. Keep the change scoped. Reuse existing types and utilities; update typed data and localized UI copy only when the feature needs them.
+3. Use Composition API with `<script setup lang="ts">`, semantic HTML, and the project's mobile-first styling conventions.
+4. Modify the minimum number of files necessary.
+5. Add or update focused tests for new or changed behavior; do not add a test solely to satisfy this workflow.
+6. Run the applicable project validation scripts and report any that could not be run.

@@ -1,7 +1,6 @@
 {
   "navigation": {
     "home": "Inicio",
-    "about": "Sobre mí",
     "experience": "Experiencia",
     "skills": "Habilidades",
     "projects": "Proyectos",
@@ -14,14 +13,11 @@
     "switchToDark": "Cambiar al tema oscuro"
   },
   "footer": {
-    "copyright": "© {year} Portafolio",
+    "copyright": "© {year} Diego Lois",
     "backToTop": "Volver arriba"
   },
   "home": {
     "featuredProjects": "Proyectos destacados"
-  },
-  "about": {
-    "moreInfo": "Más información"
   },
   "content": {
     "loading": "Cargando contenido...",

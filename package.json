@@ -8,7 +8,9 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest --coverage",
+    "test:unit:run": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "run-s lint:oxlint lint:eslint",
@@ -21,6 +23,7 @@
     "format:check": "prettier --check --experimental-cli ."
   },
   "dependencies": {
+    "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "pinia": "^4.0.3",
     "tailwindcss": "^4.3.5",
