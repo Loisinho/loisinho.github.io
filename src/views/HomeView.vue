@@ -44,8 +44,10 @@ void Promise.all([loadProfile(), loadFeaturedProjects()]);
       {{ t('content.empty') }}
     </p>
     <template v-else>
-      <header class="text-justify">
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ profile.name }}</h1>
+      <header>
+        <h1 class="text-3xl text-left font-semibold tracking-tight sm:text-4xl">
+          {{ profile.name }}
+        </h1>
         <p class="mt-4 text-xl text-(--color-text-secondary)">{{ profile.headline[locale] }}</p>
         <p class="mt-4 leading-7 text-(--color-text-secondary)">{{ profile.summary[locale] }}</p>
       </header>
