@@ -41,6 +41,11 @@ describe('TheNavigation', () => {
 
     expect(wrapper.get('nav').attributes('aria-label')).toBe('Navegación principal');
     expect(wrapper.get('nav').text()).toContain('Experiencia');
+    expect(wrapper.get('a[href="/es"]').get('svg').attributes('aria-hidden')).toBe('true');
+    expect(wrapper.get('a[href="/es"]').text()).toBe('Inicio');
+    expect(
+      wrapper.get('a[aria-label="Cambiar idioma a inglés"]').get('svg').attributes('aria-hidden')
+    ).toBe('true');
     expect(wrapper.get('a[aria-label="Cambiar idioma a inglés"]').attributes('href')).toBe(
       '/en/about'
     );
@@ -155,13 +160,16 @@ describe('TheNavigation', () => {
 
     expect(themeButton.attributes('aria-pressed')).toBe('true');
     expect(window.localStorage.getItem('portfolio-theme')).toBe('dark');
-    expect(themeButton.text()).toBe('Cambiar al tema claro');
+    expect(themeButton.get('svg').attributes('aria-hidden')).toBe('true');
+    expect(themeButton.findAll('svg')).toHaveLength(2);
+    expect(themeButton.find('span[aria-hidden="true"]').exists()).toBe(true);
+    expect(themeButton.find('span.motion-reduce\\:transition-none').exists()).toBe(true);
 
     await themeButton.trigger('click');
     const lightThemeButton = wrapper.get('button[aria-label="Cambiar al tema oscuro"]');
 
     expect(lightThemeButton.attributes('aria-pressed')).toBe('false');
-    expect(lightThemeButton.text()).toBe('Cambiar al tema oscuro');
+    expect(lightThemeButton.findAll('svg')).toHaveLength(2);
     expect(window.localStorage.getItem('portfolio-theme')).toBe('light');
 
     wrapper.unmount();

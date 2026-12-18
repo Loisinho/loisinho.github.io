@@ -62,10 +62,17 @@ describe('AboutView', () => {
     expect(wrapper.get('h1').text()).toBe(profile.name);
     expect(wrapper.text()).toContain(profile.headline.en);
     expect(wrapper.text()).toContain(profile.summary.en);
-    expect(wrapper.get('a[href="mailto:diegolois96@gmail.com"]').text()).toBe('Send an email');
-    expect(wrapper.get('a[href="https://github.com/Loisinho"]').attributes('target')).toBe(
-      '_blank'
-    );
+    const emailLink = wrapper.get('a[href="mailto:diegolois96@gmail.com"]');
+    expect(emailLink.text()).toBe('Send an email');
+    expect(emailLink.get('svg').attributes('aria-hidden')).toBe('true');
+    const githubLink = wrapper.get('a[href="https://github.com/Loisinho"]');
+    expect(githubLink.text()).toContain('GitHub');
+    const githubIcon = githubLink.get('svg');
+    expect(githubIcon.attributes('aria-hidden')).toBe('true');
+    expect(githubIcon.attributes('role')).toBe('img');
+    expect(githubIcon.get('title').text()).toBe('GitHub');
+    expect(githubLink.attributes('target')).toBe('_blank');
+    expect(githubLink.attributes('rel')).toBe('noopener noreferrer');
     wrapper.unmount();
   });
 

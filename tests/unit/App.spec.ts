@@ -28,7 +28,9 @@ describe('App', () => {
     expect(wrapper.get('header nav').attributes('aria-label')).toBe('Main navigation');
     expect(wrapper.get('main#main-content').attributes('tabindex')).toBe('-1');
     expect(wrapper.get('main h1').text()).toBe('Diego Lois Espasandín');
-    expect(wrapper.get('footer').text()).toContain('Back to top');
+    const backToTopLink = wrapper.get('footer a[href="#app-layout"]');
+    expect(backToTopLink.element.tagName).toBe('A');
+    expect(backToTopLink.attributes('aria-label')).toBe('Back to top');
 
     wrapper.unmount();
   });

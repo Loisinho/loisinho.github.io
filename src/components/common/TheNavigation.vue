@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { House, Languages, Moon, Sun } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
@@ -59,7 +60,9 @@ const localeTarget = computed(() => {
           class="rounded-sm py-1 transition-colors hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)"
           :to="{ name: item.route, params: { locale } }"
         >
-          {{ item.label }}
+          <House v-if="item.route === 'home'" aria-hidden="true" class="size-4" />
+          <span v-if="item.route === 'home'" class="sr-only">{{ item.label }}</span>
+          <template v-else>{{ item.label }}</template>
         </RouterLink>
       </nav>
 
@@ -68,20 +71,33 @@ const localeTarget = computed(() => {
           :aria-label="
             t(nextLocale === 'en' ? 'navigation.switchToEnglish' : 'navigation.switchToSpanish')
           "
-          class="rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+          class="inline-flex items-center gap-1.5 rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
           :to="localeTarget"
         >
+          <Languages aria-hidden="true" class="size-4" />
           {{ nextLocale.toUpperCase() }}
         </RouterLink>
 
         <button
           :aria-label="t(isDark ? 'navigation.switchToLight' : 'navigation.switchToDark')"
           :aria-pressed="isDark"
-          class="cursor-pointer rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+          class="group inline-flex cursor-pointer items-center rounded-full border border-(--color-border) p-2 transition-colors hover:border-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
           type="button"
           @click="themeStore.toggleTheme()"
         >
-          {{ t(isDark ? 'navigation.switchToLight' : 'navigation.switchToDark') }}
+          <span
+            aria-hidden="true"
+            class="relative inline-flex w-10 items-center justify-between rounded-full"
+          >
+            <Sun aria-hidden="true" class="z-10 size-4" />
+            <Moon aria-hidden="true" class="z-10 size-4" />
+            <span
+              :class="[
+                'absolute -left-2 size-8 rounded-full bg-(--color-border) transition-[background-color,transform] group-hover:bg-(--color-accent) motion-reduce:transition-none',
+                isDark ? 'translate-x-6' : 'translate-x-0'
+              ]"
+            />
+          </span>
         </button>
       </div>
     </div>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { Mail } from '@lucide/vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 
+import GithubIcon from '@/components/common/icons/GithubIcon.vue';
 import { useAsyncContent } from '@/composables/useAsyncContent';
 import type { SupportedLocale } from '@/i18n';
 import { contentService } from '@/services';
@@ -49,19 +51,25 @@ void load();
         <ul class="mt-6 flex flex-wrap gap-5">
           <li v-if="profile.email">
             <a
-              class="text-(--color-accent) underline-offset-4 hover:underline"
+              class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
               :href="`mailto:${profile.email}`"
             >
+              <Mail aria-hidden="true" class="size-4" />
               {{ t('content.email') }}
             </a>
           </li>
           <li v-for="link in profile.socialLinks" :key="link.url">
             <a
-              class="text-(--color-accent) underline-offset-4 hover:underline"
+              class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
               :href="link.url"
               rel="noopener noreferrer"
               target="_blank"
             >
+              <GithubIcon
+                v-if="link.url.includes('github.com')"
+                aria-hidden="true"
+                class="size-4"
+              />
               {{ link.label }}
             </a>
           </li>
