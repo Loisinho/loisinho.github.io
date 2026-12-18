@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 
 import { useAsyncContent } from '@/composables/useAsyncContent';
-import { contentService } from '@/services';
 import type { SupportedLocale } from '@/i18n';
+import { contentService } from '@/services';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -44,14 +44,12 @@ void Promise.all([loadProfile(), loadFeaturedProjects()]);
       {{ t('content.empty') }}
     </p>
     <template v-else>
-      <header class="max-w-3xl">
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ profile.name }}</h1>
-        <p class="mt-4 text-xl text-(--color-text-secondary)">
-          {{ profile.headline[locale] }}
-        </p>
-        <p class="mt-4 max-w-2xl leading-7 text-(--color-text-secondary)">
-          {{ profile.summary[locale] }}
-        </p>
+      <header>
+        <h1 class="text-3xl text-left font-semibold tracking-tight sm:text-4xl">
+          {{ profile.name }}
+        </h1>
+        <p class="mt-4 text-xl text-(--color-text-secondary)">{{ profile.headline[locale] }}</p>
+        <p class="mt-4 leading-7 text-(--color-text-secondary)">{{ profile.summary[locale] }}</p>
       </header>
 
       <section :aria-label="t('home.featuredProjects')" class="mt-12">
@@ -59,25 +57,21 @@ void Promise.all([loadProfile(), loadFeaturedProjects()]);
           {{ t('home.featuredProjects') }}
         </h2>
         <ul class="mt-6 grid gap-5 md:grid-cols-2">
-          <li
-            v-for="project in featuredProjects"
-            :key="project.id"
-            class="rounded-2xl border border-(--color-border) p-5"
-          >
-            <h3 class="text-lg font-medium">
-              <RouterLink
-                class="transition-colors hover:text-(--color-accent)"
-                :to="{
-                  name: 'project-detail',
-                  params: { locale, slug: project.slug }
-                }"
-              >
+          <li v-for="project in featuredProjects" :key="project.id">
+            <RouterLink
+              class="group block h-full rounded-2xl border border-(--color-border) p-5 transition-colors hover:border-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+              :to="{
+                name: 'project-detail',
+                params: { locale, slug: project.slug }
+              }"
+            >
+              <h3 class="text-lg font-medium transition-colors group-hover:text-(--color-accent)">
                 {{ project.name[locale] }}
-              </RouterLink>
-            </h3>
-            <p class="mt-2 leading-7 text-(--color-text-secondary)">
-              {{ project.summary[locale] }}
-            </p>
+              </h3>
+              <p class="mt-2 leading-7 text-(--color-text-secondary)">
+                {{ project.summary[locale] }}
+              </p>
+            </RouterLink>
           </li>
         </ul>
       </section>
