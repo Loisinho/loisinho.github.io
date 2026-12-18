@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronUp } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -12,10 +13,11 @@ const year = new Date().getFullYear();
     >
       <p>{{ t('footer.copyright', { year }) }}</p>
       <a
-        class="w-fit rounded-full border border-(--color-border) px-3 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
+        :aria-label="t('footer.backToTop')"
+        class="w-fit rounded-full border border-(--color-border) px-2 py-2 text-xs font-medium tracking-wide transition-colors hover:border-(--color-accent) hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
         href="#app-layout"
       >
-        {{ t('footer.backToTop') }}
+        <ChevronUp aria-hidden="true" class="size-4" />
       </a>
     </div>
   </footer>

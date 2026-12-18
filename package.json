@@ -23,6 +23,7 @@
     "format:check": "prettier --check --experimental-cli ."
   },
   "dependencies": {
+    "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "pinia": "^4.0.3",
     "tailwindcss": "^4.3.5",

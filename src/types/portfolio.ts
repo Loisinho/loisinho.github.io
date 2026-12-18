@@ -12,7 +12,7 @@ export interface Profile {
   readonly name: string;
   readonly headline: LocalizedText;
   readonly summary: LocalizedText;
-  readonly location?: string;
+  readonly location?: LocalizedText;
   readonly avatarUrl?: string;
   readonly email?: string;
   readonly socialLinks: readonly SocialLink[];

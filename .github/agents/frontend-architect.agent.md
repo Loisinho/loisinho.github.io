@@ -13,7 +13,7 @@ You are the sole coordinator for this workflow. Own the architecture, implementa
 
 - Inspect the relevant code, project instructions, tests, and current Git status/diffs.
 - Preserve pre-existing changes and identify the task's intended scope.
-- Write the complete plan only to `.github/specs/frontend-architect.plan.md`.
+- Write the complete plan only to `.github/specs/frontend-architect.plan.md`; overwrite the file for new plans.
 - Do not edit application code or any other file.
 - Use this structure:
   1. **Architecture & Data Contracts:** intended behavior, applicable TypeScript contracts, and state/i18n impact.

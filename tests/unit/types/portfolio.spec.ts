@@ -9,7 +9,7 @@ describe('portfolio domain models', () => {
       name: 'Portfolio Owner',
       headline: { es: 'Desarrollo web', en: 'Web development' },
       summary: { es: 'Resumen profesional', en: 'Professional summary' },
-      location: 'Remote',
+      location: { es: 'Remoto', en: 'Remote' },
       socialLinks: [{ label: 'GitHub', url: 'https://github.com/' }]
     };
 

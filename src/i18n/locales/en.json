@@ -1,7 +1,6 @@
 {
   "navigation": {
     "home": "Home",
-    "about": "About",
     "experience": "Experience",
     "skills": "Skills",
     "projects": "Projects",
@@ -14,14 +13,11 @@
     "switchToDark": "Switch to dark theme"
   },
   "footer": {
-    "copyright": "© {year} Portfolio",
+    "copyright": "© {year} Diego Lois",
     "backToTop": "Back to top"
   },
   "home": {
     "featuredProjects": "Featured projects"
-  },
-  "about": {
-    "moreInfo": "More information"
   },
   "content": {
     "loading": "Loading content...",

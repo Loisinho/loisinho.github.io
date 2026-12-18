@@ -19,8 +19,6 @@ describe('router', () => {
     const localizedRoutes = [
       ['/es', 'home'],
       ['/en', 'home'],
-      ['/es/about', 'about'],
-      ['/en/about', 'about'],
       ['/es/experience', 'experience'],
       ['/en/experience', 'experience'],
       ['/es/skills', 'skills'],

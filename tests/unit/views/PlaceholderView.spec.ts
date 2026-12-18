@@ -103,6 +103,21 @@ describe('PlaceholderView', () => {
     wrapper.unmount();
   });
 
+  it('renders decorative contact icons and safe external-link attributes', async () => {
+    const wrapper = await mountPage('/en/contact');
+    const emailLink = wrapper.get('a[href="mailto:diegolois96@gmail.com"]');
+    const githubLink = wrapper.get('a[href="https://github.com/Loisinho"]');
+
+    expect(emailLink.get('svg').attributes('aria-hidden')).toBe('true');
+    const githubIcon = githubLink.get('svg');
+    expect(githubIcon.attributes('aria-hidden')).toBe('true');
+    expect(githubIcon.attributes('role')).toBe('img');
+    expect(githubIcon.get('title').text()).toBe('GitHub');
+    expect(githubLink.attributes('target')).toBe('_blank');
+    expect(githubLink.attributes('rel')).toBe('noopener noreferrer');
+    wrapper.unmount();
+  });
+
   it.each(pageCases)(
     'shows a loading status while $title content is pending',
     async ({ path, method }) => {

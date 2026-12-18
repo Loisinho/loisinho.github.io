@@ -3,10 +3,12 @@ import { expect, test } from '@playwright/test';
 test('renders the localized layout and preserves the current section when switching languages', async ({
   page
 }) => {
-  await page.goto('/es/about');
+  await page.goto('/es/skills');
 
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Experiencia' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/es');
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.getByRole('main')).toHaveCount(1);
 
@@ -31,23 +33,24 @@ test('renders the localized layout and preserves the current section when switch
   expect(navigationContainerWidth).toBe(viewportWidth);
   expect(footerContainerWidth).toBe(viewportWidth);
   await expect(page.getByRole('contentinfo')).toContainText(
-    `© ${new Date().getFullYear()} Portafolio`
+    `© ${new Date().getFullYear()} Diego Lois`
   );
 
+  await expect(page.getByRole('link', { name: 'Volver arriba' })).toBeVisible();
   await page.getByRole('link', { name: 'Volver arriba' }).click();
-  await expect(page).toHaveURL(/\/es\/about#app-layout$/);
+  await expect(page).toHaveURL(/\/es\/skills#app-layout$/);
 
   await page.getByRole('link', { name: 'Cambiar idioma a inglés' }).click();
 
-  await expect(page).toHaveURL(/\/en\/about#app-layout$/);
+  await expect(page).toHaveURL(/\/en\/skills#app-layout$/);
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Experience' })).toBeVisible();
-  await expect(page.getByRole('contentinfo')).toContainText('Portfolio');
+  await expect(page.getByRole('contentinfo')).toContainText('Diego Lois');
 });
 
 test('avoids horizontal overflow at narrow mobile widths', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/es/about');
+  await page.goto('/es/skills');
 
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cambiar idioma a inglés' })).toBeVisible();

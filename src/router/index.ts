@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
 import i18n from '../i18n';
-import NotFoundView from '../views/NotFoundView.vue';
 import HomeView from '../views/HomeView.vue';
+import NotFoundView from '../views/NotFoundView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
 
 const router = createRouter({
@@ -19,11 +19,6 @@ const router = createRouter({
           path: '',
           name: 'home',
           component: HomeView
-        },
-        {
-          path: 'about',
-          name: 'about',
-          component: () => import('../views/AboutView.vue')
         },
         {
           path: 'experience',
