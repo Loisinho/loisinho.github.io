@@ -15,7 +15,6 @@ export interface PageMessages {
 export interface MessageSchema {
   navigation: {
     home: string;
-    about: string;
     experience: string;
     skills: string;
     projects: string;
@@ -33,9 +32,6 @@ export interface MessageSchema {
   };
   home: {
     featuredProjects: string;
-  };
-  about: {
-    moreInfo: string;
   };
   content: {
     loading: string;

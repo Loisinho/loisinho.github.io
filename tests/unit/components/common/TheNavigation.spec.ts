@@ -29,7 +29,7 @@ describe('TheNavigation', () => {
 
   it('renders localized links and preserves the current section when switching locale', async () => {
     setActivePinia(createPinia());
-    await router.push('/es/about');
+    await router.push('/es/skills');
 
     const wrapper = mount(TheNavigation, {
       global: {
@@ -47,7 +47,7 @@ describe('TheNavigation', () => {
       wrapper.get('a[aria-label="Cambiar idioma a inglés"]').get('svg').attributes('aria-hidden')
     ).toBe('true');
     expect(wrapper.get('a[aria-label="Cambiar idioma a inglés"]').attributes('href')).toBe(
-      '/en/about'
+      '/en/skills'
     );
 
     wrapper.unmount();
@@ -102,7 +102,7 @@ describe('TheNavigation', () => {
 
   it('only accents the home link on the home route', async () => {
     setActivePinia(createPinia());
-    await router.push('/es/about');
+    await router.push('/es/skills');
 
     const wrapper = mount(TheNavigation, {
       global: {
@@ -113,10 +113,10 @@ describe('TheNavigation', () => {
     await flushPromises();
 
     const homeLink = wrapper.get('a[href="/es"]');
-    const aboutLink = wrapper.get('a[href="/es/about"]');
+    const skillsLink = wrapper.get('a[href="/es/skills"]');
 
     expect(homeLink.classes()).not.toContain('text-(--color-accent)');
-    expect(aboutLink.classes()).toContain('text-(--color-accent)');
+    expect(skillsLink.classes()).toContain('text-(--color-accent)');
 
     await router.push('/es');
     await flushPromises();
@@ -128,7 +128,7 @@ describe('TheNavigation', () => {
 
   it('preserves a hash fragment when switching locale', async () => {
     setActivePinia(createPinia());
-    await router.push('/es/about#app-layout');
+    await router.push('/es/skills#app-layout');
 
     const wrapper = mount(TheNavigation, {
       global: {
@@ -139,7 +139,7 @@ describe('TheNavigation', () => {
     await flushPromises();
 
     expect(wrapper.get('a[aria-label="Cambiar idioma a inglés"]').attributes('href')).toBe(
-      '/en/about#app-layout'
+      '/en/skills#app-layout'
     );
 
     wrapper.unmount();

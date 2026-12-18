@@ -321,18 +321,18 @@ watch(
         {{ profile.name }}
       </p>
       <p v-if="profile.location" class="mt-4 text-(--color-text-secondary)">
-        {{ profile.location }}
+        {{ profile.location[locale] }}
       </p>
-      <p v-if="profile.email" class="mt-4 text-(--color-text-secondary)">
-        <a
-          class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
-          :href="`mailto:${profile.email}`"
-        >
-          <Mail aria-hidden="true" class="size-4" />
-          {{ t('content.email') }}
-        </a>
-      </p>
-      <ul class="mt-4 flex flex-wrap gap-4">
+      <ul class="mt-4 flex flex-col flex-wrap gap-4">
+        <li v-if="profile.email">
+          <a
+            class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"
+            :href="`mailto:${profile.email}`"
+          >
+            <Mail aria-hidden="true" class="size-4" />
+            {{ t('content.email') }}
+          </a>
+        </li>
         <li v-for="link in profile.socialLinks" :key="link.url">
           <a
             class="inline-flex items-center gap-1.5 text-(--color-accent) underline-offset-4 hover:underline"

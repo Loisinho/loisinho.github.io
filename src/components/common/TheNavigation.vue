@@ -17,7 +17,6 @@ const isDark = computed(() => themeStore.preference === 'dark');
 
 const navigationItems = computed(() => [
   { route: 'home', label: t('navigation.home') },
-  { route: 'about', label: t('navigation.about') },
   { route: 'experience', label: t('navigation.experience') },
   { route: 'skills', label: t('navigation.skills') },
   { route: 'projects', label: t('navigation.projects') },

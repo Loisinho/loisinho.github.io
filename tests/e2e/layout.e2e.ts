@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('renders the localized layout and preserves the current section when switching languages', async ({
   page
 }) => {
-  await page.goto('/es/about');
+  await page.goto('/es/skills');
 
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Experiencia' })).toBeVisible();
@@ -38,11 +38,11 @@ test('renders the localized layout and preserves the current section when switch
 
   await expect(page.getByRole('link', { name: 'Volver arriba' })).toBeVisible();
   await page.getByRole('link', { name: 'Volver arriba' }).click();
-  await expect(page).toHaveURL(/\/es\/about#app-layout$/);
+  await expect(page).toHaveURL(/\/es\/skills#app-layout$/);
 
   await page.getByRole('link', { name: 'Cambiar idioma a inglés' }).click();
 
-  await expect(page).toHaveURL(/\/en\/about#app-layout$/);
+  await expect(page).toHaveURL(/\/en\/skills#app-layout$/);
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Experience' })).toBeVisible();
   await expect(page.getByRole('contentinfo')).toContainText('Diego Lois');
@@ -50,7 +50,7 @@ test('renders the localized layout and preserves the current section when switch
 
 test('avoids horizontal overflow at narrow mobile widths', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/es/about');
+  await page.goto('/es/skills');
 
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cambiar idioma a inglés' })).toBeVisible();

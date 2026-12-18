@@ -1,7 +1,6 @@
 {
   "navigation": {
     "home": "Home",
-    "about": "About",
     "experience": "Experience",
     "skills": "Skills",
     "projects": "Projects",
@@ -19,9 +18,6 @@
   },
   "home": {
     "featuredProjects": "Featured projects"
-  },
-  "about": {
-    "moreInfo": "More information"
   },
   "content": {
     "loading": "Loading content...",

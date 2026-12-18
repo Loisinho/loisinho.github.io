@@ -35,7 +35,7 @@ tests/
 ## Routes
 
 - `/` redirects to `/es`.
-- `/:locale(es|en)?` and its child routes `about`, `experience`, `skills`, `projects`, `projects/:slug`, `contact`.
+- `/:locale(es|en)?` and its child routes `experience`, `skills`, `projects`, `projects/:slug`, `contact`.
 - Unknown routes display a localized 404 page.
 
 ## Internationalization

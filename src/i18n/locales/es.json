@@ -1,7 +1,6 @@
 {
   "navigation": {
     "home": "Inicio",
-    "about": "Sobre mí",
     "experience": "Experiencia",
     "skills": "Habilidades",
     "projects": "Proyectos",
@@ -19,9 +18,6 @@
   },
   "home": {
     "featuredProjects": "Proyectos destacados"
-  },
-  "about": {
-    "moreInfo": "Más información"
   },
   "content": {
     "loading": "Cargando contenido...",
