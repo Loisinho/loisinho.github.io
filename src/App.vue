@@ -13,7 +13,7 @@ import TheNavigation from './components/common/TheNavigation.vue';
     <TheNavigation />
     <main
       id="main-content"
-      class="flex w-full flex-1 flex-col px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 xl:px-16 2xl:px-24"
+      class="flex w-full flex-1 flex-col text-justify px-5 py-12 sm:px-8 sm:py-16 md:px-12 md:py-20 lg:px-16 xl:px-24"
       tabindex="-1"
     >
       <RouterView />

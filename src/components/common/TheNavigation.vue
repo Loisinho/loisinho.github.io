@@ -44,11 +44,11 @@ const localeTarget = computed(() => {
     </a>
 
     <div
-      class="mx-auto flex w-full flex-col gap-5 px-5 py-5 sm:px-8 sm:py-6 lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-5 xl:px-16 2xl:px-24"
+      class="mx-auto flex w-full flex-col gap-5 px-5 py-5 sm:px-8 sm:py-6 md:flex-row md:items-center md:justify-between md:px-12 md:py-5 lg:px-16 xl:px-24"
     >
       <nav
         :aria-label="t('navigation.label')"
-        class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-(--color-text-muted)"
+        class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-(--color-text-muted) uppercase"
       >
         <RouterLink
           v-for="item in navigationItems"
@@ -56,7 +56,7 @@ const localeTarget = computed(() => {
           :active-class="
             item.route === 'home' && route.name !== 'home' ? '' : 'text-(--color-accent)'
           "
-          class="rounded-sm py-1 transition-colors hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent)"
+          class="rounded-sm py-1 transition-colors hover:text-(--color-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent)"
           :to="{ name: item.route, params: { locale } }"
         >
           <House v-if="item.route === 'home'" aria-hidden="true" class="size-4" />
@@ -65,7 +65,7 @@ const localeTarget = computed(() => {
         </RouterLink>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 justify-center">
         <RouterLink
           :aria-label="
             t(nextLocale === 'en' ? 'navigation.switchToEnglish' : 'navigation.switchToSpanish')

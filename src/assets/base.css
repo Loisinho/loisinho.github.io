@@ -1,3 +1,27 @@
+@font-face {
+  font-family: Comfortaa;
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/comfortaa/comfortaa-latin-normal-300-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Montserrat;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/montserrat/montserrat-latin-normal-100-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Montserrat;
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/montserrat/montserrat-latin-italic-100-900.woff2') format('woff2');
+}
+
 @layer base {
   :root {
     color-scheme: light;
@@ -8,6 +32,12 @@
     --color-text-muted: #5a5a46;
     --color-border: #b3b39e;
     --color-accent: #ff5714;
+    --font-family-base:
+      Montserrat, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+      Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    --font-family-accent:
+      Comfortaa, Montserrat, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+      Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   }
 
   :root[data-theme='dark'] {
@@ -41,22 +71,14 @@
       color 0.2s ease,
       background-color 0.2s ease;
     line-height: 1.6;
-    font-family:
-      Inter,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      Oxygen,
-      Ubuntu,
-      Cantarell,
-      'Fira Sans',
-      'Droid Sans',
-      'Helvetica Neue',
-      sans-serif;
+    font-family: var(--font-family-base);
     font-size: 16px;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1 {
+    text-transform: uppercase;
   }
 }

@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
 <template>
   <footer class="border-t border-(--color-border)">
     <div
-      class="mx-auto flex w-full flex-col gap-5 px-5 py-6 text-sm text-(--color-text-muted) sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12 xl:px-16 2xl:px-24"
+      class="mx-auto flex w-full gap-5 px-5 py-6 text-sm text-(--color-text-muted) items-center justify-between sm:px-8 md:px-12 lg:px-16 xl:px-24"
     >
       <p>{{ t('footer.copyright', { year }) }}</p>
       <a
