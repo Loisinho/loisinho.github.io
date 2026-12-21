@@ -34,7 +34,7 @@ tests/
 
 ## Routes
 
-- `/` redirects to `/es`.
+- `/` redirects according to the browser's first preferred language: Spanish for an `es` language tag and English otherwise. Explicit `/es` and `/en` routes remain authoritative.
 - `/:locale(es|en)?` and its child routes `experience`, `skills`, `projects`, `projects/:slug`, `contact`.
 - Unknown routes display a localized 404 page.
 
@@ -44,7 +44,7 @@ Professional-grade content is stored in TypeScript models with language-specific
 
 ## Themes
 
-`light` and `dark` themes, controlled by an explicit and persisted preference. Define semantic color tokens in `src/assets/base.css`:
+`light` and `dark` themes. When no valid saved choice exists, the browser's color-scheme preference supplies the default and is followed until the user explicitly chooses a theme in the app; that choice is persisted and takes precedence. Define semantic color tokens in `src/assets/base.css`:
 
 | Token                     | Light     | Dark      |
 | ------------------------- | --------- | --------- |
