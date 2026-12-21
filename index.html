@@ -4,6 +4,40 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      html {
+        color-scheme: light;
+        background-color: #deded5;
+      }
+
+      html[data-theme='dark'] {
+        color-scheme: dark;
+        background-color: #272525;
+      }
+    </style>
+    <script>
+      (() => {
+        let savedTheme = null;
+
+        try {
+          savedTheme = window.localStorage.getItem('app-theme');
+        } catch {
+          // LocalStorage is blocked or unavailable; savedTheme remains null.
+        }
+
+        const prefersDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : prefersDark
+              ? 'dark'
+              : 'light';
+
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <title>Diego Lois - Dev</title>
   </head>
   <body>

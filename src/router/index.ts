@@ -5,12 +5,22 @@ import HomeView from '../views/HomeView.vue';
 import NotFoundView from '../views/NotFoundView.vue';
 import PlaceholderView from '../views/PlaceholderView.vue';
 
+function getPreferredLocale(): 'es' | 'en' {
+  if (typeof navigator === 'undefined') {
+    return 'en';
+  }
+
+  const preferredLanguage = navigator.languages?.[0] || navigator.language;
+
+  return preferredLanguage?.split('-')[0]?.toLowerCase() === 'es' ? 'es' : 'en';
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      redirect: '/es'
+      redirect: () => `/${getPreferredLocale()}`
     },
     {
       path: '/:locale(es|en)',
@@ -78,6 +88,10 @@ router.beforeEach((to) => {
 
   if (locale === 'es' || locale === 'en') {
     i18n.global.locale.value = locale;
+
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
   }
 });
 
