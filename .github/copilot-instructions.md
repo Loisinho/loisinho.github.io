@@ -14,20 +14,14 @@ Professional portfolio for a web developer. It should showcase experience, skill
 
 ## Commands & Validation
 
-Before finishing any task, run relevant checks and report anything not run to guarantee zero issues. Use **npm** as the package manager and run **only** the scripts defined in `package.json`:
+Before finishing any task, run relevant checks and report anything not run to guarantee zero issues.
 
-- **Type-check:** `npm run type-check`
-- **Unit tests:** `npm run test:unit:run`
-- **E2E tests:** `npm run test:e2e`
-- **Lint non-mutating:** `npm run lint:check`
-- **Lint auto-fix:** `npm run lint`
-- **Format non-mutating:** `npm run format:check`
-- **Format auto-fix:** `npm run format`
-- **Build verification:** `npm run build`
+- Run validation against the full repository. Do not pass changed-file paths, test-name filters, or other scopes that limit lint, formatting, unit tests/coverage, E2E tests, type-checking, or builds to only modified files. This applies to every validation run, including during iteration.
+- Use **npm** as the package manager and run **only** the scripts defined in `package.json`; do not add redundant scripts or replace these with direct CLI commands.
 
 ## Git & Collaboration
 
-- Follow the `git-workflow` skill for branch, commit and pull request operations.
+- Follow `.github/skills/git-workflow/SKILL.md` for branch, commit and pull request operations.
 - Keep Git metadata, branch names, commit messages, and PR content in English.
 - Preserve all pre-existing user changes and never discard uncommitted work.
 - Do not commit, push, create or merge a pull request without explicit user authorization.

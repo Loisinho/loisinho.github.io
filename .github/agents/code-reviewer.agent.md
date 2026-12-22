@@ -16,7 +16,7 @@ Review the actual task changes independently for the **Frontend Architect**. Do 
 - Inspect `git status --short`, the working-tree diff, and the staged diff. Compare them with the initial Git state supplied by the Architect so pre-existing changes are not misattributed.
 - If the plan, scope, or diffs cannot be inspected reliably, return **INCOMPLETE - NOT APPROVED**.
 - Check plan completeness and scope, correctness and edge cases, Vue/TypeScript conventions, accessibility, tests, and whether required validation has evidence. Use applicable project instructions as the source for shared conventions rather than duplicating them here.
-- Treat validation as unverified unless supported by command output or other concrete evidence. Do not claim tests were run if they were not.
+- Treat validation as unverified unless supported by command output or other concrete evidence. Only full-repository npm validation counts; checks scoped to changed files or test filters do not satisfy the project validation requirement. Do not claim tests were run if they were not.
 
 # Report
 
