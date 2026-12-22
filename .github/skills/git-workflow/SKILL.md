@@ -19,7 +19,7 @@ Use this skill when the user requests a Git workflow action or asks for suggesti
 
 - Always create the new branch starting from `origin/develop`.
 - Naming convention: `<type>/<short-description>`.
-- Allowed types: `feat`, `fix`, `test`, `refactor`, `docs` and `chore`.
+- Allowed types: `feat`, `fix`, `test`, `refactor`, `docs`, `security`, `upgrade`, and `chore`.
 
 ## Commit Management
 
