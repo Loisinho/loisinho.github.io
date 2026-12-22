@@ -25,7 +25,6 @@
 ## Phase 3 — Views
 
 - Home.
-- About.
 - Experience.
 - Skills.
 - Projects and project details.
@@ -39,7 +38,13 @@
 - SEO, accessibility, performance and image optimization.
 - Deployment and verification of SPA routes.
 
-## Phase 5 — Optional Evolution
+## Phase 5 — 3D and Interaction Evolution
+
+- Route and view for developing a 3D experience using Three.js.
+- Evolve the scene’s visual design and interactions incrementally, without adding rendering responsibilities to the application’s shared "shell" (base structure).
+- Custom cursor and menus.
+
+## Phase 6 — Optional Evolution
 
 - Privacy-focused analytics.
 - Additional languages ​​or features.

@@ -1,4 +1,6 @@
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RouterView } from 'vue-router';
 
 import i18n from '@/i18n';
 import router from '@/router';
@@ -74,7 +76,9 @@ describe('router', () => {
       ['/es/projects', 'projects'],
       ['/en/projects', 'projects'],
       ['/es/contact', 'contact'],
-      ['/en/contact', 'contact']
+      ['/en/contact', 'contact'],
+      ['/es/playground', 'playground'],
+      ['/en/playground', 'playground']
     ] as const;
 
     for (const [path, name] of localizedRoutes) {
@@ -136,6 +140,24 @@ describe('router', () => {
   it('resolves unknown paths to the localized or default not-found route', () => {
     expect(router.resolve('/en/unknown-page').name).toBe('localized-not-found');
     expect(router.resolve('/unknown-page').name).toBe('not-found');
+  });
+
+  it('loads the lazy playground view through a mounted RouterView navigation', async () => {
+    const wrapper = mount(RouterView, {
+      global: {
+        plugins: [router, i18n],
+        stubs: { PlaygroundScene: true }
+      }
+    });
+    await flushPromises();
+
+    await router.push('/en/playground');
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('playground');
+    expect(wrapper.get('h1').text()).toBe('Playground');
+
+    wrapper.unmount();
   });
 
   it('updates the active locale when navigating between localized routes', async () => {
