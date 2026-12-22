@@ -33,6 +33,12 @@ export interface MessageSchema {
   home: {
     featuredProjects: string;
   };
+  playground: {
+    title: string;
+    description: string;
+    sceneLabel: string;
+    webglError: string;
+  };
   content: {
     loading: string;
     loadError: string;

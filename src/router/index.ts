@@ -69,6 +69,11 @@ const router = createRouter({
           props: { page: 'contact' }
         },
         {
+          path: 'playground',
+          name: 'playground',
+          component: () => import('../views/PlaygroundView.vue')
+        },
+        {
           path: ':pathMatch(.*)*',
           name: 'localized-not-found',
           component: NotFoundView
