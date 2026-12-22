@@ -35,7 +35,7 @@ tests/
 ## Routes
 
 - `/` redirects according to the browser's first preferred language: Spanish for an `es` language tag and English otherwise. Explicit `/es` and `/en` routes remain authoritative.
-- `/:locale(es|en)?` and its child routes `experience`, `skills`, `projects`, `projects/:slug`, `contact`.
+- `/:locale(es|en)?` and its child routes `experience`, `skills`, `projects`, `projects/:slug`, `contact`, and URL-only `playground`.
 - Unknown routes display a localized 404 page.
 
 ## Internationalization
