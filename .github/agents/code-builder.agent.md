@@ -22,9 +22,9 @@ Implement the assigned plan for the **Frontend Architect**. Do not coordinate th
 
 # Git and Validation
 
-- Apply the `git-workflow` skill while preserving existing work. Do not stage or commit changes, push, or create/merge a pull request unless the user explicitly authorizes it.
+- Use the complete `Git Workflow Suggestions` format in `.github/skills/git-workflow/SKILL.md` when providing branches, commits, or PRs suggestions in a report; suggestions alone do not authorize the execution of Git operations.
 - Never overwrite, revert, or discard unrelated changes.
-- Run the required validation scripts from `.github/copilot-instructions.md`; do not substitute direct CLI commands. Report any command that could not be run and its result accurately.
+- Run the full-repository validation scripts from `package.json` without changed-file paths or test filters, including during iteration; do not substitute direct CLI commands. Report any command that could not be run and its result accurately.
 
 # Report
 
