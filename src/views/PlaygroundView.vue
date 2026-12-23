@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
-import PlaygroundScene from '@/features/playground/PlaygroundScene.vue';
+import PlaygroundScene from '@/components/PlaygroundScene.vue';
 
 const { t } = useI18n();
 </script>
