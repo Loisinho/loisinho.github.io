@@ -98,7 +98,6 @@ Views consume the asynchronous `ContentService` through the shared `useAsyncCont
 ## Views
 
 - Home: value proposition, summary and featured projects.
-- About: profile and background.
 - Experience: professional history and verifiable achievements.
 - Skills: technologies grouped by category.
 - Projects: list, filters (if they add value) and project-specific details (via slug).

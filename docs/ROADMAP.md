@@ -40,8 +40,8 @@
 
 ## Phase 5 — 3D and Interaction Evolution
 
-- Route and view for developing a 3D experience using Three.js.
-- Evolve the scene’s visual design and interactions incrementally, without adding rendering responsibilities to the application’s shared "shell" (base structure).
+- Develop the Three.js playground within its isolated route and view, keeping rendering responsibilities out of the shared application shell.
+- Evolve the playground incrementally into a scroll-driven circuit-board experience; see the [3D Evolution brief](APP-3D-EVOLUTION.md) for staged outcomes and acceptance criteria.
 - Custom cursor and menus.
 
 ## Phase 6 — Optional Evolution
