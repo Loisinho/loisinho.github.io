@@ -48,6 +48,105 @@ test('renders the localized layout and preserves the current section when switch
   await expect(page.getByRole('contentinfo')).toContainText('Diego Lois');
 });
 
+test('uses browser language and color-scheme preferences at the root until a theme is chosen', async ({
+  browser
+}) => {
+  const context = await browser.newContext({ locale: 'es-MX', colorScheme: 'dark' });
+  const page = await context.newPage();
+
+  await page.goto('/');
+
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await page.getByRole('button', { name: 'Cambiar al tema oscuro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.reload();
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await context.close();
+});
+
+test('applies the saved or system theme before Vue mounts', async ({ browser }, testInfo) => {
+  const scenarios = [
+    { savedTheme: 'light', expectedTheme: 'light' },
+    { savedTheme: null, expectedTheme: 'dark' }
+  ] as const;
+  const appOrigin = new URL(testInfo.project.use.baseURL ?? 'http://localhost:5173').origin;
+
+  for (const { savedTheme, expectedTheme } of scenarios) {
+    const context = await browser.newContext({ colorScheme: 'dark' });
+    const page = await context.newPage();
+    let notifyAppModuleRequested!: () => void;
+    let releaseAppModule!: () => void;
+    const appModuleRequested = new Promise<void>((resolve) => {
+      notifyAppModuleRequested = resolve;
+    });
+    const appModuleGate = new Promise<void>((resolve) => {
+      releaseAppModule = resolve;
+    });
+
+    try {
+      const htmlResponse = await page.request.get('/es');
+      const html = await htmlResponse.text();
+      const appModuleUrl = [...html.matchAll(/<script\b([^>]*)>/gi)]
+        .map(([, attributes]) => {
+          const isModule = /\btype=["']module["']/i.test(attributes);
+          const source = attributes.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+
+          return isModule && source ? new URL(source, appOrigin).href : null;
+        })
+        .find((url) => url && new URL(url).pathname !== '/@vite/client');
+
+      expect(htmlResponse.ok()).toBe(true);
+      expect(
+        appModuleUrl,
+        'Expected to find the application module entry in the served HTML'
+      ).toBeTruthy();
+
+      if (savedTheme) {
+        await page.addInitScript((theme) => {
+          localStorage.setItem('app-theme', theme);
+        }, savedTheme);
+      }
+
+      await page.route(
+        (url) => url.href === appModuleUrl,
+        async (route) => {
+          notifyAppModuleRequested();
+          await appModuleGate;
+          await route.continue();
+        }
+      );
+
+      const navigation = page.goto('/es');
+
+      try {
+        await appModuleRequested;
+        await expect(page.locator('html')).toHaveAttribute('data-theme', expectedTheme);
+        await expect(page.locator('#app')).toBeEmpty();
+      } finally {
+        releaseAppModule();
+      }
+
+      await navigation;
+      await expect(page.getByRole('main')).toBeVisible();
+    } finally {
+      releaseAppModule();
+      await context.close();
+    }
+  }
+});
+
 test('avoids horizontal overflow at narrow mobile widths', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/es/skills');

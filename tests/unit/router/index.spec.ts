@@ -1,18 +1,68 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RouterView } from 'vue-router';
 
 import i18n from '@/i18n';
 import router from '@/router';
 
 describe('router', () => {
   afterEach(() => {
-    i18n.global.locale.value = 'es';
+    vi.unstubAllGlobals();
   });
 
-  it('redirects the root path to the Spanish home page', async () => {
+  it('redirects the root path to Spanish when the first preferred language is Spanish', async () => {
+    vi.stubGlobal('navigator', { languages: ['es-MX', 'en'], language: 'es-MX' });
+
     await router.push('/');
 
     expect(router.currentRoute.value.path).toBe('/es');
     expect(router.currentRoute.value.name).toBe('home');
+    expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('redirects the root path to English when navigator is unavailable', async () => {
+    vi.stubGlobal('navigator', undefined);
+
+    await router.push('/');
+
+    expect(router.currentRoute.value.path).toBe('/en');
+    expect(router.currentRoute.value.name).toBe('home');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('updates the active locale when document is unavailable', async () => {
+    vi.stubGlobal('document', undefined);
+
+    await router.push('/es');
+
+    expect(router.currentRoute.value.path).toBe('/es');
+    expect(i18n.global.locale.value).toBe('es');
+  });
+
+  it.each([
+    ['English', ['en-US', 'es'], 'en'],
+    ['another language', ['fr-FR', 'es'], 'en'],
+    ['an unavailable preference', [], 'en']
+  ])('redirects the root path to English for %s', async (_description, languages, locale) => {
+    vi.stubGlobal('navigator', { languages, language: languages[0] });
+
+    await router.push('/');
+
+    expect(router.currentRoute.value.path).toBe(`/${locale}`);
+    expect(document.documentElement.lang).toBe(locale);
+  });
+
+  it.each([
+    ['/es', 'es'],
+    ['/en', 'en']
+  ])('keeps the explicit locale in %s and synchronizes document language', async (path, locale) => {
+    vi.stubGlobal('navigator', { languages: ['fr-FR'], language: 'fr-FR' });
+
+    await router.push(path);
+
+    expect(router.currentRoute.value.path).toBe(path);
+    expect(i18n.global.locale.value).toBe(locale);
+    expect(document.documentElement.lang).toBe(locale);
   });
 
   it('resolves the portfolio sections for both locales', () => {
@@ -26,7 +76,9 @@ describe('router', () => {
       ['/es/projects', 'projects'],
       ['/en/projects', 'projects'],
       ['/es/contact', 'contact'],
-      ['/en/contact', 'contact']
+      ['/en/contact', 'contact'],
+      ['/es/playground', 'playground'],
+      ['/en/playground', 'playground']
     ] as const;
 
     for (const [path, name] of localizedRoutes) {
@@ -88,6 +140,24 @@ describe('router', () => {
   it('resolves unknown paths to the localized or default not-found route', () => {
     expect(router.resolve('/en/unknown-page').name).toBe('localized-not-found');
     expect(router.resolve('/unknown-page').name).toBe('not-found');
+  });
+
+  it('loads the lazy playground view through a mounted RouterView navigation', async () => {
+    const wrapper = mount(RouterView, {
+      global: {
+        plugins: [router, i18n],
+        stubs: { PlaygroundScene: true }
+      }
+    });
+    await flushPromises();
+
+    await router.push('/en/playground');
+    await flushPromises();
+
+    expect(router.currentRoute.value.name).toBe('playground');
+    expect(wrapper.get('h1').text()).toBe('Playground');
+
+    wrapper.unmount();
   });
 
   it('updates the active locale when navigating between localized routes', async () => {

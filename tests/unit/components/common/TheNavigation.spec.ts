@@ -159,7 +159,7 @@ describe('TheNavigation', () => {
     await themeButton.trigger('click');
 
     expect(themeButton.attributes('aria-pressed')).toBe('true');
-    expect(window.localStorage.getItem('portfolio-theme')).toBe('dark');
+    expect(window.localStorage.getItem('app-theme')).toBe('dark');
     expect(themeButton.get('svg').attributes('aria-hidden')).toBe('true');
     expect(themeButton.findAll('svg')).toHaveLength(2);
     expect(themeButton.find('span[aria-hidden="true"]').exists()).toBe(true);
@@ -170,7 +170,7 @@ describe('TheNavigation', () => {
 
     expect(lightThemeButton.attributes('aria-pressed')).toBe('false');
     expect(lightThemeButton.findAll('svg')).toHaveLength(2);
-    expect(window.localStorage.getItem('portfolio-theme')).toBe('light');
+    expect(window.localStorage.getItem('app-theme')).toBe('light');
 
     wrapper.unmount();
   });

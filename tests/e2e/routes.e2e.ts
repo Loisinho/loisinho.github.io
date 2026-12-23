@@ -45,3 +45,28 @@ test('shows a localized not-found page with a locale-aware home link', async ({ 
   await page.getByRole('link', { name: 'Volver al inicio' }).click();
   await expect(page).toHaveURL(/\/es$/);
 });
+
+test('opens the playground directly in both locales without adding a navigation link', async ({
+  page
+}) => {
+  const localizedPlaygrounds = [
+    {
+      path: '/es/playground',
+      title: 'Zona de pruebas',
+      navigationLabel: 'Navegación principal'
+    },
+    {
+      path: '/en/playground',
+      title: 'Playground',
+      navigationLabel: 'Main navigation'
+    }
+  ];
+
+  for (const { path, title, navigationLabel } of localizedPlaygrounds) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: navigationLabel }).getByRole('link', { name: title })
+    ).toHaveCount(0);
+  }
+});

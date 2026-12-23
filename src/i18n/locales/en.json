@@ -19,6 +19,12 @@
   "home": {
     "featuredProjects": "Featured projects"
   },
+  "playground": {
+    "title": "Playground",
+    "description": "Development environment for 3D evolution with Three.js.",
+    "sceneLabel": "3D Scene",
+    "webglError": "The 3D scene could not be initialized in this browser."
+  },
   "content": {
     "loading": "Loading content...",
     "loadError": "Content could not be loaded. Please try again later.",

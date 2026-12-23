@@ -3,16 +3,41 @@ import { ref } from 'vue';
 
 export type ThemePreference = 'light' | 'dark';
 
-const storageKey = 'portfolio-theme';
+const storageKey = 'app-theme';
 
-function getInitialPreference(): ThemePreference {
+interface InitialPreference {
+  preference: ThemePreference;
+  hasSavedPreference: boolean;
+  mediaQuery: MediaQueryList | null;
+}
+
+function getInitialPreference(): InitialPreference {
   if (typeof window === 'undefined') {
-    return 'light';
+    return { preference: 'light', hasSavedPreference: false, mediaQuery: null };
   }
 
-  const storedPreference = window.localStorage.getItem(storageKey);
+  let storedPreference: string | null = null;
 
-  return storedPreference === 'dark' || storedPreference === 'light' ? storedPreference : 'light';
+  try {
+    storedPreference = window.localStorage.getItem(storageKey);
+  } catch {
+    // Unable to read the saved theme from local storage.
+  }
+
+  if (storedPreference === 'dark' || storedPreference === 'light') {
+    return { preference: storedPreference, hasSavedPreference: true, mediaQuery: null };
+  }
+
+  const mediaQuery =
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+
+  return {
+    preference: mediaQuery?.matches ? 'dark' : 'light',
+    hasSavedPreference: false,
+    mediaQuery
+  };
 }
 
 function applyPreference(preference: ThemePreference): void {
@@ -22,17 +47,31 @@ function applyPreference(preference: ThemePreference): void {
 }
 
 export const useThemeStore = defineStore('theme', () => {
-  const preference = ref<ThemePreference>(getInitialPreference());
+  const initialPreference = getInitialPreference();
+  const preference = ref<ThemePreference>(initialPreference.preference);
+  let hasSavedPreference = initialPreference.hasSavedPreference;
 
   applyPreference(preference.value);
 
-  function setTheme(nextPreference: ThemePreference): void {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(storageKey, nextPreference);
+  initialPreference.mediaQuery?.addEventListener('change', (event) => {
+    if (!hasSavedPreference) {
+      preference.value = event.matches ? 'dark' : 'light';
+      applyPreference(preference.value);
     }
+  });
 
+  function setTheme(nextPreference: ThemePreference): void {
+    hasSavedPreference = true;
     preference.value = nextPreference;
     applyPreference(nextPreference);
+
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(storageKey, nextPreference);
+      } catch {
+        // Unable to save the theme to local storage.
+      }
+    }
   }
 
   function toggleTheme(): void {

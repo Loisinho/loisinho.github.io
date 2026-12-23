@@ -19,6 +19,12 @@
   "home": {
     "featuredProjects": "Proyectos destacados"
   },
+  "playground": {
+    "title": "Zona de pruebas",
+    "description": "Entorno de desarrollo para la evolución 3D con Three.js.",
+    "sceneLabel": "Escena 3D",
+    "webglError": "No se pudo iniciar la escena 3D en este navegador."
+  },
   "content": {
     "loading": "Cargando contenido...",
     "loadError": "No se pudo cargar el contenido. Inténtalo de nuevo más tarde.",
