@@ -19,8 +19,12 @@ const ownershipMocks = vi.hoisted(() => ({
   },
   lightingRig: { dispose: vi.fn<(scene: unknown) => void>() },
   pointerController: { dispose: vi.fn<() => void>() },
-  entity: {
+  stageFloor: {
     object: {},
+    dispose: vi.fn<() => void>()
+  },
+  entity: {
+    object: { position: { y: 0 } },
     update: vi.fn<(deltaTime: number) => void>(),
     dispose: vi.fn<() => void>()
   },
@@ -52,6 +56,11 @@ vi.mock('@/features/three/entities/ContainerEntity', () => ({
     return ownershipMocks.entity;
   })
 }));
+vi.mock('@/features/three/entities/StageFloor', () => ({
+  StageFloor: vi.fn<(_options?: object) => object>(function MockStageFloor() {
+    return ownershipMocks.stageFloor;
+  })
+}));
 
 import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoardSceneController';
 import { Engine } from '@/features/three/core/Engine';
@@ -59,11 +68,13 @@ import { CameraRig } from '@/features/three/core/CameraRig';
 import { LightingRig } from '@/features/three/core/LightingRig';
 import { PointerController } from '@/features/three/core/PointerController';
 import { ContainerEntity } from '@/features/three/entities/ContainerEntity';
+import { StageFloor } from '@/features/three/entities/StageFloor';
 
 describe('CircuitBoardSceneController', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     ownershipMocks.frame = undefined;
+    ownershipMocks.entity.object.position.y = 0;
     vi.mocked(ownershipMocks.engine.start).mockImplementation((frame) => {
       ownershipMocks.frame = frame;
     });
@@ -84,6 +95,9 @@ describe('CircuitBoardSceneController', () => {
       ownershipMocks.engine.renderer,
       ownershipMocks.engine.scene
     );
+    expect(StageFloor).toHaveBeenCalledWith({ debug: false });
+    expect(ownershipMocks.engine.scene.add).toHaveBeenCalledWith(ownershipMocks.stageFloor.object);
+    expect(ownershipMocks.entity.object.position.y).toBe(0.75);
     expect(PointerController).toHaveBeenCalledWith(canvas, ownershipMocks.cameraRig.camera, [
       ownershipMocks.entity
     ]);
@@ -106,6 +120,10 @@ describe('CircuitBoardSceneController', () => {
     expect(ownershipMocks.pointerController.dispose).toHaveBeenCalledOnce();
     expect(ownershipMocks.engine.scene.remove).toHaveBeenCalledWith(ownershipMocks.entity.object);
     expect(ownershipMocks.entity.dispose).toHaveBeenCalledOnce();
+    expect(ownershipMocks.engine.scene.remove).toHaveBeenCalledWith(
+      ownershipMocks.stageFloor.object
+    );
+    expect(ownershipMocks.stageFloor.dispose).toHaveBeenCalledOnce();
     expect(ownershipMocks.lightingRig.dispose).toHaveBeenCalledWith(ownershipMocks.engine.scene);
     expect(ownershipMocks.cameraRig.dispose).toHaveBeenCalledOnce();
     expect(ownershipMocks.engine.dispose).toHaveBeenCalledOnce();
@@ -126,5 +144,11 @@ describe('CircuitBoardSceneController', () => {
     expect(ownershipMocks.cameraRig.dispose).toHaveBeenCalledOnce();
     expect(ownershipMocks.engine.dispose).toHaveBeenCalledOnce();
     expect(ownershipMocks.pointerController.dispose).not.toHaveBeenCalled();
+  });
+
+  it('forwards debug mode to the stage floor', () => {
+    new CircuitBoardSceneController(document.createElement('canvas'), { debug: true });
+
+    expect(StageFloor).toHaveBeenCalledWith({ debug: true });
   });
 });
