@@ -32,6 +32,25 @@ describe('StageFloor', () => {
     floor.dispose();
   });
 
+  it('toggles debug helpers and updates the floor color at runtime', () => {
+    const floor = new StageFloor();
+    const material = (floor.object.getObjectByName('stage-floor') as Mesh)
+      .material as MeshStandardMaterial;
+
+    floor.setDebug(true);
+    expect(floor.object.getObjectByName('stage-grid')).toBeInstanceOf(GridHelper);
+    expect(floor.object.getObjectByName('stage-axes')).toBeInstanceOf(AxesHelper);
+
+    floor.setColor('#123456');
+    expect(material.color.getHexString()).toBe('123456');
+
+    floor.setDebug(false);
+    expect(floor.object.getObjectByName('stage-grid')).toBeUndefined();
+    expect(floor.object.getObjectByName('stage-axes')).toBeUndefined();
+
+    floor.dispose();
+  });
+
   it('disposes floor and debug resources once', () => {
     const floor = new StageFloor({ debug: true });
     const disposables: Array<{ dispose: ReturnType<typeof vi.fn> }> = [];

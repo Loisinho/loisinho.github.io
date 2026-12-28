@@ -21,6 +21,8 @@ const ownershipMocks = vi.hoisted(() => ({
   pointerController: { dispose: vi.fn<() => void>() },
   stageFloor: {
     object: {},
+    setDebug: vi.fn<(enabled: boolean) => void>(),
+    setColor: vi.fn<(color: string) => void>(),
     dispose: vi.fn<() => void>()
   },
   entity: {
@@ -147,8 +149,19 @@ describe('CircuitBoardSceneController', () => {
   });
 
   it('forwards debug mode to the stage floor', () => {
-    new CircuitBoardSceneController(document.createElement('canvas'), { debug: true });
+    const controller = new CircuitBoardSceneController(document.createElement('canvas'));
 
-    expect(StageFloor).toHaveBeenCalledWith({ debug: true });
+    controller.setDebug(true);
+    controller.setFloorColor('#123456');
+
+    expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledExactlyOnceWith(true);
+    expect(ownershipMocks.stageFloor.setColor).toHaveBeenCalledExactlyOnceWith('#123456');
+    expect(ownershipMocks.entity.update).not.toHaveBeenCalled();
+
+    controller.dispose();
+    controller.setDebug(false);
+    controller.setFloorColor('#ffffff');
+    expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledTimes(1);
+    expect(ownershipMocks.stageFloor.setColor).toHaveBeenCalledTimes(1);
   });
 });

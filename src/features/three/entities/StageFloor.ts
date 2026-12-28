@@ -6,29 +6,59 @@ export interface StageFloorOptions {
 
 export class StageFloor {
   readonly object = new Group();
+  private readonly floorMaterial = new MeshStandardMaterial({
+    color: '#deded5',
+    roughness: 0.75,
+    metalness: 0
+  });
+  private debugObjects: Group | undefined;
   private disposed = false;
 
   constructor({ debug = false }: StageFloorOptions = {}) {
-    const floor = new Mesh(
-      new PlaneGeometry(20, 20),
-      new MeshStandardMaterial({ color: '#deded5', roughness: 0.75, metalness: 0 })
-    );
+    const floor = new Mesh(new PlaneGeometry(20, 20), this.floorMaterial);
     floor.name = 'stage-floor';
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.object.add(floor);
 
-    if (debug) {
+    this.setDebug(debug);
+  }
+
+  setDebug(enabled: boolean) {
+    if (this.disposed || enabled === (this.debugObjects !== undefined)) {
+      return;
+    }
+
+    if (enabled) {
+      const helpers = new Group();
       const grid = new GridHelper(20, 20);
       grid.name = 'stage-grid';
       grid.position.y = 0.001;
-      this.object.add(grid);
+      helpers.add(grid);
 
       const axes = new AxesHelper(5);
       axes.name = 'stage-axes';
       axes.position.y = 0.002;
-      this.object.add(axes);
+      helpers.add(axes);
+
+      this.debugObjects = helpers;
+      this.object.add(helpers);
+      return;
     }
+
+    if (this.debugObjects) {
+      this.object.remove(this.debugObjects);
+      this.disposeObjects(this.debugObjects);
+      this.debugObjects = undefined;
+    }
+  }
+
+  setColor(color: string) {
+    if (this.disposed) {
+      return;
+    }
+
+    this.floorMaterial.color.set(color);
   }
 
   dispose() {
@@ -37,10 +67,20 @@ export class StageFloor {
     }
 
     this.disposed = true;
+    if (this.debugObjects) {
+      this.object.remove(this.debugObjects);
+      this.disposeObjects(this.debugObjects);
+      this.debugObjects = undefined;
+    }
+    this.disposeObjects(this.object);
+    this.object.clear();
+  }
+
+  private disposeObjects(root: Group) {
     const geometries = new Set<object & { dispose: () => void }>();
     const materials = new Set<object & { dispose: () => void }>();
 
-    this.object.traverse((object) => {
+    root.traverse((object) => {
       if (
         !(object instanceof Mesh) &&
         !(object instanceof GridHelper) &&
@@ -62,6 +102,5 @@ export class StageFloor {
     for (const material of materials) {
       material.dispose();
     }
-    this.object.clear();
   }
 }

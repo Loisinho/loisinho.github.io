@@ -2,10 +2,33 @@ import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+type PaneChangeHandler = (event: { value: boolean | string }) => void;
+type PaneBindingMock = {
+  label: string;
+  on: ReturnType<typeof vi.fn<(eventName: string, handler: PaneChangeHandler) => void>>;
+};
+
 const controllerMocks = vi.hoisted(() => ({
   resize: vi.fn<(width: number, height: number) => void>(),
+  setDebug: vi.fn<(enabled: boolean) => void>(),
+  setFloorColor: vi.fn<(color: string) => void>(),
   dispose: vi.fn<() => void>(),
   createdWith: vi.fn<(canvas: HTMLCanvasElement, options: { reducedMotion: boolean }) => void>()
+}));
+
+const paneMocks = vi.hoisted(() => ({
+  createdWith: vi.fn<(options: { container: HTMLElement }) => void>(),
+  addBinding:
+    vi.fn<
+      (
+        target: Record<string, unknown>,
+        key: string,
+        options: { label: string; view?: string }
+      ) => PaneBindingMock
+    >(),
+  dispose: vi.fn<() => void>(),
+  bindings: new Map<string, PaneBindingMock>(),
+  handlers: new Map<string, PaneChangeHandler>()
 }));
 
 vi.mock('@/features/three/scene/CircuitBoardSceneController', () => ({
@@ -13,17 +36,47 @@ vi.mock('@/features/three/scene/CircuitBoardSceneController', () => ({
     (canvas: HTMLCanvasElement, options: { reducedMotion: boolean }) => object
   >(function MockSceneController(canvas: HTMLCanvasElement, options: { reducedMotion: boolean }) {
     controllerMocks.createdWith(canvas, options);
-    return { resize: controllerMocks.resize, dispose: controllerMocks.dispose };
+    return {
+      resize: controllerMocks.resize,
+      setDebug: controllerMocks.setDebug,
+      setFloorColor: controllerMocks.setFloorColor,
+      dispose: controllerMocks.dispose
+    };
+  })
+}));
+
+vi.mock('tweakpane', () => ({
+  Pane: vi.fn<(options: { container: HTMLElement }) => object>(function MockPane(options: {
+    container: HTMLElement;
+  }) {
+    paneMocks.createdWith(options);
+    return { addBinding: paneMocks.addBinding, dispose: paneMocks.dispose };
   })
 }));
 
 import i18n from '@/i18n';
 import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoardSceneController';
+import { Pane } from 'tweakpane';
 import PlaygroundScene from '@/components/PlaygroundScene.vue';
 
 describe('PlaygroundScene', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    paneMocks.bindings.clear();
+    paneMocks.handlers.clear();
+    paneMocks.addBinding.mockImplementation((target, key, options) => {
+      const binding: PaneBindingMock = {
+        label: options.label,
+        on: vi.fn<(eventName: string, handler: PaneChangeHandler) => void>(
+          (_eventName, handler) => {
+            paneMocks.handlers.set(key, handler);
+          }
+        )
+      };
+      paneMocks.bindings.set(key, binding);
+      target[key] = key === 'enabled' ? false : '#deded5';
+      return binding;
+    });
     vi.mocked(CircuitBoardSceneController).mockImplementation(function MockSceneController(
       canvas: HTMLCanvasElement,
       options: { reducedMotion?: boolean } = {}
@@ -31,7 +84,12 @@ describe('PlaygroundScene', () => {
       controllerMocks.createdWith(canvas, {
         reducedMotion: options.reducedMotion ?? false
       });
-      return { resize: controllerMocks.resize, dispose: controllerMocks.dispose };
+      return {
+        resize: controllerMocks.resize,
+        setDebug: controllerMocks.setDebug,
+        setFloorColor: controllerMocks.setFloorColor,
+        dispose: controllerMocks.dispose
+      };
     });
     vi.stubGlobal(
       'matchMedia',
@@ -71,6 +129,15 @@ describe('PlaygroundScene', () => {
     const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
     const canvas = wrapper.get('canvas');
 
+    expect(Pane).toHaveBeenCalledOnce();
+    expect(paneMocks.createdWith).toHaveBeenCalledWith({
+      container: wrapper.get('[data-testid="debug-pane-host"]').element
+    });
+    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+    expect(
+      (wrapper.get('[data-testid="debug-pane-host"]').element as HTMLElement).style.display
+    ).toBe('none');
     expect(controllerMocks.createdWith).toHaveBeenCalledWith(canvas.element, {
       reducedMotion: false
     });
@@ -81,6 +148,68 @@ describe('PlaygroundScene', () => {
     wrapper.unmount();
 
     expect(controllerMocks.dispose).toHaveBeenCalledOnce();
+    expect(paneMocks.dispose).toHaveBeenCalledOnce();
+  });
+
+  it('toggles the hidden pane with Ctrl+D or Cmd+D and removes the listener', async () => {
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+    const paneHost = wrapper.get('[data-testid="debug-pane-host"]').element as HTMLElement;
+
+    expect(paneHost.style.display).toBe('none');
+    const ctrlShortcut = new KeyboardEvent('keydown', {
+      key: 'd',
+      ctrlKey: true,
+      cancelable: true
+    });
+    window.dispatchEvent(ctrlShortcut);
+    await nextTick();
+    expect(ctrlShortcut.defaultPrevented).toBe(true);
+    expect(paneHost.style.display).not.toBe('none');
+
+    const metaShortcut = new KeyboardEvent('keydown', {
+      key: 'd',
+      metaKey: true,
+      cancelable: true
+    });
+    window.dispatchEvent(metaShortcut);
+    await nextTick();
+    expect(metaShortcut.defaultPrevented).toBe(true);
+    expect(paneHost.style.display).toBe('none');
+    expect(addListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+
+    wrapper.unmount();
+
+    expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+  });
+
+  it('forwards pane controls and keeps pane labels in English across locale changes', async () => {
+    i18n.global.locale.value = 'es';
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+    const debugChange = paneMocks.handlers.get('enabled');
+    const colorChange = paneMocks.handlers.get('color');
+
+    expect(debugChange).toBeDefined();
+    expect(colorChange).toBeDefined();
+    debugChange?.({ value: true });
+    colorChange?.({ value: '#123456' });
+    expect(controllerMocks.setDebug).toHaveBeenCalledWith(true);
+    expect(controllerMocks.setFloorColor).toHaveBeenCalledWith('#123456');
+    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+
+    i18n.global.locale.value = 'en';
+    await nextTick();
+    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+
+    i18n.global.locale.value = 'es';
+    await nextTick();
+    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+
+    wrapper.unmount();
   });
 
   it('observes scene size and ignores resize callbacks after unmount', () => {

@@ -52,6 +52,22 @@ export class CircuitBoardSceneController {
     this.engine.resize(width, height, this.cameraRig.camera);
   }
 
+  setDebug(enabled: boolean) {
+    if (this.disposed) {
+      return;
+    }
+
+    this.stageFloor?.setDebug(enabled);
+  }
+
+  setFloorColor(color: string) {
+    if (this.disposed) {
+      return;
+    }
+
+    this.stageFloor?.setColor(color);
+  }
+
   private update(deltaTime: number) {
     if (this.disposed || !this.cameraRig) {
       return;
