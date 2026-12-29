@@ -1,4 +1,4 @@
-import { Raycaster, Vector2, type Camera, type Object3D } from 'three';
+import { Raycaster, Vector2, type Camera } from 'three';
 
 import type { BaseEntity } from '../entities/BaseEntity';
 
@@ -7,8 +7,6 @@ export class PointerController {
   private readonly pointer = new Vector2();
   private readonly entities: BaseEntity[];
   private hoveredEntity: BaseEntity | undefined;
-  private draggedEntity: BaseEntity | undefined;
-  private lastPointer = { x: 0, y: 0 };
   private disposed = false;
 
   constructor(
@@ -18,9 +16,7 @@ export class PointerController {
   ) {
     this.entities = entities;
     canvas.addEventListener('pointermove', this.handlePointerMove);
-    canvas.addEventListener('pointerdown', this.handlePointerDown);
-    canvas.addEventListener('pointerup', this.handlePointerUp);
-    canvas.addEventListener('pointercancel', this.handlePointerCancel);
+    canvas.addEventListener('click', this.handleClick);
     canvas.addEventListener('pointerleave', this.handlePointerLeave);
   }
 
@@ -29,51 +25,27 @@ export class PointerController {
       return;
     }
 
-    if (this.draggedEntity) {
-      const deltaX = event.clientX - this.lastPointer.x;
-      const deltaY = event.clientY - this.lastPointer.y;
-      this.draggedEntity.onDrag(deltaX, deltaY);
-      const object = this.draggedEntity.object as Object3D & {
-        position: { x: number; y: number };
-      };
-      object.position.x += deltaX * 0.01;
-      object.position.y -= deltaY * 0.01;
-    } else {
-      const entity = this.getEntityAt(event);
-      if (entity !== this.hoveredEntity) {
-        this.hoveredEntity?.onPointerLeave();
-        entity?.onPointerEnter();
-        this.hoveredEntity = entity;
-      }
-    }
-
-    this.lastPointer = { x: event.clientX, y: event.clientY };
-  };
-
-  private readonly handlePointerDown = (event: PointerEvent) => {
-    this.lastPointer = { x: event.clientX, y: event.clientY };
-    this.draggedEntity = this.getEntityAt(event);
-  };
-
-  private readonly handlePointerUp = (event: PointerEvent) => {
     const entity = this.getEntityAt(event);
-    if (this.draggedEntity && this.draggedEntity === entity) {
-      this.draggedEntity.onClick();
+    if (entity !== this.hoveredEntity) {
+      this.hoveredEntity?.onPointerLeave();
+      entity?.onPointerEnter();
+      this.hoveredEntity = entity;
     }
-    this.draggedEntity = undefined;
   };
 
-  private readonly handlePointerCancel = () => {
-    this.draggedEntity = undefined;
+  private readonly handleClick = (event: MouseEvent) => {
+    const entity = this.getEntityAt(event);
+    if (entity) {
+      entity.onClick();
+    }
   };
 
   private readonly handlePointerLeave = () => {
     this.hoveredEntity?.onPointerLeave();
     this.hoveredEntity = undefined;
-    this.draggedEntity = undefined;
   };
 
-  private getEntityAt(event: PointerEvent) {
+  private getEntityAt(event: Pick<MouseEvent, 'clientX' | 'clientY'>) {
     const bounds = this.canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) {
       return undefined;
@@ -103,12 +75,9 @@ export class PointerController {
 
     this.disposed = true;
     this.canvas.removeEventListener('pointermove', this.handlePointerMove);
-    this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
-    this.canvas.removeEventListener('pointerup', this.handlePointerUp);
-    this.canvas.removeEventListener('pointercancel', this.handlePointerCancel);
+    this.canvas.removeEventListener('click', this.handleClick);
     this.canvas.removeEventListener('pointerleave', this.handlePointerLeave);
     this.hoveredEntity?.onPointerLeave();
     this.hoveredEntity = undefined;
-    this.draggedEntity = undefined;
   }
 }

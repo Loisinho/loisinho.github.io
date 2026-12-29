@@ -7,7 +7,7 @@ export interface StageFloorOptions {
 export class StageFloor {
   readonly object = new Group();
   private readonly floorMaterial = new MeshStandardMaterial({
-    color: '#deded5',
+    color: '#000000',
     roughness: 0.75,
     metalness: 0
   });

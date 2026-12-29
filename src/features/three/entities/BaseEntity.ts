@@ -3,7 +3,6 @@ import type { Object3D } from 'three';
 export abstract class BaseEntity {
   abstract readonly object: Object3D;
 
-  abstract update(deltaTime: number): void;
   abstract dispose(): void;
 
   onPointerEnter() {}
@@ -12,5 +11,5 @@ export abstract class BaseEntity {
 
   onClick() {}
 
-  onDrag(_deltaX: number, _deltaY: number) {}
+  update(_deltaTime: number) {}
 }

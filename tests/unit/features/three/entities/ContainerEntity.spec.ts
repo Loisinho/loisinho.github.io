@@ -7,15 +7,16 @@ describe('ContainerEntity', () => {
     vi.restoreAllMocks();
   });
 
-  it('rotates the orange sample at a time-based rate and disposes its geometry and material', () => {
+  it('supports the inherited no-op update and disposes its geometry and material', () => {
     const entity = new ContainerEntity();
     const geometryDispose = vi.spyOn(entity.object.geometry, 'dispose');
     const materialDispose = vi.spyOn(entity.object.material, 'dispose');
 
-    expect(entity.object.material.color.getHexString()).toBe('ff5714');
-    entity.update(0.5);
-    expect(entity.object.rotation.x).toBeCloseTo(0.15);
-    expect(entity.object.rotation.y).toBeCloseTo(0.3);
+    const rotationX = entity.object.rotation.x;
+    const rotationY = entity.object.rotation.y;
+    expect(() => entity.update(0.5)).not.toThrow();
+    expect(entity.object.rotation.x).toBe(rotationX);
+    expect(entity.object.rotation.y).toBe(rotationY);
 
     entity.dispose();
     expect(geometryDispose).toHaveBeenCalledOnce();

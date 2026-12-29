@@ -32,7 +32,7 @@ let resizeObserver: ResizeObserver | undefined;
 let usesWindowResize = false;
 
 const debugSettings = { enabled: false };
-const floorColorSettings = { color: '#deded5' };
+const floorColorSettings = { color: '#000000' };
 
 function resizeScene() {
   if (!sceneController || !container.value) {

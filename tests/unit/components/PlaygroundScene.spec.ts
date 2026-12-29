@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
-import { nextTick } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 type PaneChangeHandler = (event: { value: boolean | string }) => void;
 type PaneBindingMock = {
@@ -54,10 +54,10 @@ vi.mock('tweakpane', () => ({
   })
 }));
 
-import i18n from '@/i18n';
-import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoardSceneController';
-import { Pane } from 'tweakpane';
 import PlaygroundScene from '@/components/PlaygroundScene.vue';
+import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoardSceneController';
+import i18n from '@/i18n';
+import { Pane } from 'tweakpane';
 
 describe('PlaygroundScene', () => {
   beforeEach(() => {
@@ -74,7 +74,7 @@ describe('PlaygroundScene', () => {
         )
       };
       paneMocks.bindings.set(key, binding);
-      target[key] = key === 'enabled' ? false : '#deded5';
+      target[key] = key === 'enabled' ? false : '#000000';
       return binding;
     });
     vi.mocked(CircuitBoardSceneController).mockImplementation(function MockSceneController(

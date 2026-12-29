@@ -8,14 +8,14 @@ describe('StageFloor', () => {
     vi.restoreAllMocks();
   });
 
-  it('creates a horizontal deded5 plane and no debug helpers by default', () => {
+  it('creates a horizontal 000000 plane and no debug helpers by default', () => {
     const floor = new StageFloor();
     const plane = floor.object.getObjectByName('stage-floor');
 
     expect(plane).toBeInstanceOf(Mesh);
     expect((plane as Mesh).geometry).toBeInstanceOf(PlaneGeometry);
     expect((plane as Mesh).material).toBeInstanceOf(MeshStandardMaterial);
-    expect(((plane as Mesh).material as MeshStandardMaterial).color.getHexString()).toBe('deded5');
+    expect(((plane as Mesh).material as MeshStandardMaterial).color.getHexString()).toBe('000000');
     expect(plane?.rotation.x).toBe(-Math.PI / 2);
     expect(floor.object.getObjectByName('stage-grid')).toBeUndefined();
     expect(floor.object.getObjectByName('stage-axes')).toBeUndefined();
