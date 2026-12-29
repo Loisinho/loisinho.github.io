@@ -1,9 +1,33 @@
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+export interface CameraTelemetryVector3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface CameraTelemetryOrientation {
+  readonly pitch: number;
+  readonly yaw: number;
+  readonly roll: number;
+}
+
+export interface CameraTelemetry {
+  readonly position: CameraTelemetryVector3;
+  readonly orientation: CameraTelemetryOrientation;
+  readonly target: CameraTelemetryVector3;
+}
 
 export class CameraRig {
   readonly camera: PerspectiveCamera;
   readonly controls: OrbitControls;
+  readonly debugCamera: PerspectiveCamera;
+  readonly debugControls: OrbitControls;
+
+  private debugEnabled = false;
+  private readonly debugDirection = new Vector3();
+  private readonly debugOffset = new Vector3(0.4, 0, 0);
 
   private transition:
     | {
@@ -16,9 +40,55 @@ export class CameraRig {
 
   constructor(canvas: HTMLCanvasElement) {
     this.camera = new PerspectiveCamera(45, 1, 0.1, 100);
-    this.camera.position.z = 4;
+    this.camera.position.set(-4, 2, 8);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
+
+    this.debugCamera = new PerspectiveCamera(45, 1, 0.1, 100);
+    this.debugCamera.position.copy(this.camera.position);
+    this.debugControls = new OrbitControls(this.debugCamera, canvas);
+    this.debugControls.enableDamping = true;
+    this.debugControls.enabled = false;
+  }
+
+  get activeCamera() {
+    return this.debugEnabled ? this.debugCamera : this.camera;
+  }
+
+  setDebug(enabled: boolean) {
+    this.debugEnabled = enabled;
+    this.controls.enabled = !enabled;
+    this.debugControls.enabled = enabled;
+
+    if (enabled) {
+      this.debugControls.target.copy(this.controls.target);
+      this.debugDirection.subVectors(this.camera.position, this.controls.target).normalize();
+      this.debugCamera.position
+        .copy(this.camera.position)
+        .addScaledVector(this.debugDirection, 1)
+        .add(this.debugOffset);
+      this.debugControls.update();
+    }
+  }
+
+  getCameraTelemetry(): CameraTelemetry {
+    const { x, y, z } = this.camera.position;
+    const { x: pitch, y: yaw, z: roll } = this.camera.rotation;
+    const degrees = 180 / Math.PI;
+
+    return Object.freeze({
+      position: Object.freeze({ x, y, z }),
+      orientation: Object.freeze({
+        pitch: pitch * degrees,
+        yaw: yaw * degrees,
+        roll: roll * degrees
+      }),
+      target: Object.freeze({
+        x: this.controls.target.x,
+        y: this.controls.target.y,
+        z: this.controls.target.z
+      })
+    });
   }
 
   transitionTo(position: [number, number, number], duration = 0.5) {
@@ -53,11 +123,16 @@ export class CameraRig {
       }
     }
 
-    this.controls.update();
+    if (this.debugEnabled) {
+      this.debugControls.update();
+    } else {
+      this.controls.update();
+    }
   }
 
   dispose() {
     this.transition = undefined;
     this.controls.dispose();
+    this.debugControls.dispose();
   }
 }

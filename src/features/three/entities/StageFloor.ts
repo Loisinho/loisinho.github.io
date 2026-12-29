@@ -31,7 +31,7 @@ export class StageFloor {
 
     if (enabled) {
       const helpers = new Group();
-      const grid = new GridHelper(20, 20);
+      const grid = new GridHelper(20, 20, '#888888', '#606060');
       grid.name = 'stage-grid';
       grid.position.y = 0.001;
       helpers.add(grid);
@@ -39,6 +39,7 @@ export class StageFloor {
       const axes = new AxesHelper(5);
       axes.name = 'stage-axes';
       axes.position.y = 0.002;
+      axes.setColors('#ff3653', '#8adb00', '#2d89ff');
       helpers.add(axes);
 
       this.debugObjects = helpers;

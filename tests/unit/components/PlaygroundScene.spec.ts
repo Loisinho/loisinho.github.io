@@ -5,6 +5,8 @@ import { nextTick } from 'vue';
 type PaneChangeHandler = (event: { value: boolean | string }) => void;
 type PaneBindingMock = {
   label: string;
+  hidden: boolean;
+  options: { label: string; view?: string; readonly?: boolean; hidden?: boolean };
   on: ReturnType<typeof vi.fn<(eventName: string, handler: PaneChangeHandler) => void>>;
 };
 
@@ -12,6 +14,18 @@ const controllerMocks = vi.hoisted(() => ({
   resize: vi.fn<(width: number, height: number) => void>(),
   setDebug: vi.fn<(enabled: boolean) => void>(),
   setFloorColor: vi.fn<(color: string) => void>(),
+  cameraTelemetry: {
+    position: { x: 1, y: 2, z: 3 },
+    orientation: { pitch: 4, yaw: 5, roll: 6 },
+    target: { x: 7, y: 8, z: 9 }
+  },
+  getCameraTelemetry: vi.fn<
+    () => {
+      position: { x: number; y: number; z: number };
+      orientation: { pitch: number; yaw: number; roll: number };
+      target: { x: number; y: number; z: number };
+    }
+  >(),
   dispose: vi.fn<() => void>(),
   createdWith: vi.fn<(canvas: HTMLCanvasElement, options: { reducedMotion: boolean }) => void>()
 }));
@@ -23,11 +37,13 @@ const paneMocks = vi.hoisted(() => ({
       (
         target: Record<string, unknown>,
         key: string,
-        options: { label: string; view?: string }
+        options: { label: string; view?: string; readonly?: boolean; hidden?: boolean }
       ) => PaneBindingMock
     >(),
   dispose: vi.fn<() => void>(),
+  refresh: vi.fn<() => void>(),
   bindings: new Map<string, PaneBindingMock>(),
+  targets: new Map<string, Record<string, unknown>>(),
   handlers: new Map<string, PaneChangeHandler>()
 }));
 
@@ -40,6 +56,7 @@ vi.mock('@/features/three/scene/CircuitBoardSceneController', () => ({
       resize: controllerMocks.resize,
       setDebug: controllerMocks.setDebug,
       setFloorColor: controllerMocks.setFloorColor,
+      getCameraTelemetry: controllerMocks.getCameraTelemetry,
       dispose: controllerMocks.dispose
     };
   })
@@ -50,7 +67,11 @@ vi.mock('tweakpane', () => ({
     container: HTMLElement;
   }) {
     paneMocks.createdWith(options);
-    return { addBinding: paneMocks.addBinding, dispose: paneMocks.dispose };
+    return {
+      addBinding: paneMocks.addBinding,
+      refresh: paneMocks.refresh,
+      dispose: paneMocks.dispose
+    };
   })
 }));
 
@@ -63,10 +84,19 @@ describe('PlaygroundScene', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     paneMocks.bindings.clear();
+    paneMocks.targets.clear();
     paneMocks.handlers.clear();
+    controllerMocks.cameraTelemetry = {
+      position: { x: 1, y: 2, z: 3 },
+      orientation: { pitch: 4, yaw: 5, roll: 6 },
+      target: { x: 7, y: 8, z: 9 }
+    };
+    controllerMocks.getCameraTelemetry.mockImplementation(() => controllerMocks.cameraTelemetry);
     paneMocks.addBinding.mockImplementation((target, key, options) => {
       const binding: PaneBindingMock = {
         label: options.label,
+        hidden: options.hidden ?? false,
+        options,
         on: vi.fn<(eventName: string, handler: PaneChangeHandler) => void>(
           (_eventName, handler) => {
             paneMocks.handlers.set(key, handler);
@@ -74,6 +104,7 @@ describe('PlaygroundScene', () => {
         )
       };
       paneMocks.bindings.set(key, binding);
+      paneMocks.targets.set(key, target);
       target[key] = key === 'enabled' ? false : '#000000';
       return binding;
     });
@@ -88,6 +119,7 @@ describe('PlaygroundScene', () => {
         resize: controllerMocks.resize,
         setDebug: controllerMocks.setDebug,
         setFloorColor: controllerMocks.setFloorColor,
+        getCameraTelemetry: controllerMocks.getCameraTelemetry,
         dispose: controllerMocks.dispose
       };
     });
@@ -210,6 +242,104 @@ describe('PlaygroundScene', () => {
     expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
 
     wrapper.unmount();
+  });
+
+  it('displays and refreshes read-only original camera telemetry while debug mode is active', async () => {
+    vi.useFakeTimers();
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+    let unmounted = false;
+
+    try {
+      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
+      for (const key of [
+        'positionX',
+        'positionY',
+        'positionZ',
+        'pitch',
+        'yaw',
+        'roll',
+        'targetX',
+        'targetY',
+        'targetZ'
+      ]) {
+        expect(paneMocks.bindings.get(key)?.hidden).toBe(true);
+      }
+
+      expect(paneMocks.bindings.get('positionX')).toMatchObject({
+        label: 'Position X',
+        options: { readonly: true, hidden: true }
+      });
+      expect(paneMocks.bindings.get('positionY')?.label).toBe('Position Y');
+      expect(paneMocks.bindings.get('positionZ')?.label).toBe('Position Z');
+      expect(paneMocks.bindings.get('pitch')?.label).toBe('Pitch (°)');
+      expect(paneMocks.bindings.get('yaw')?.label).toBe('Yaw (°)');
+      expect(paneMocks.bindings.get('roll')?.label).toBe('Roll (°)');
+      expect(paneMocks.bindings.get('targetX')?.label).toBe('Target X');
+      expect(paneMocks.bindings.get('targetY')?.label).toBe('Target Y');
+      expect(paneMocks.bindings.get('targetZ')?.label).toBe('Target Z');
+
+      paneMocks.handlers.get('enabled')?.({ value: true });
+      expect(controllerMocks.setDebug).toHaveBeenCalledWith(true);
+      for (const key of [
+        'positionX',
+        'positionY',
+        'positionZ',
+        'pitch',
+        'yaw',
+        'roll',
+        'targetX',
+        'targetY',
+        'targetZ'
+      ]) {
+        expect(paneMocks.bindings.get(key)?.hidden).toBe(false);
+      }
+      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
+      expect(paneMocks.targets.get('positionX')?.positionX).toBe(1);
+      expect(paneMocks.targets.get('pitch')?.pitch).toBe(4);
+      expect(paneMocks.targets.get('targetZ')?.targetZ).toBe(9);
+      expect(paneMocks.refresh).toHaveBeenCalledOnce();
+
+      controllerMocks.cameraTelemetry = {
+        position: { x: 10, y: 11, z: 12 },
+        orientation: { pitch: 13, yaw: 14, roll: 15 },
+        target: { x: 16, y: 17, z: 18 }
+      };
+      await vi.advanceTimersByTimeAsync(100);
+      expect(paneMocks.targets.get('positionX')?.positionX).toBe(10);
+      expect(paneMocks.targets.get('roll')?.roll).toBe(15);
+      expect(paneMocks.targets.get('targetZ')?.targetZ).toBe(18);
+      expect(paneMocks.refresh).toHaveBeenCalledTimes(2);
+
+      paneMocks.handlers.get('enabled')?.({ value: false });
+      expect(controllerMocks.setDebug).toHaveBeenLastCalledWith(false);
+      for (const key of [
+        'positionX',
+        'positionY',
+        'positionZ',
+        'pitch',
+        'yaw',
+        'roll',
+        'targetX',
+        'targetY',
+        'targetZ'
+      ]) {
+        expect(paneMocks.bindings.get(key)?.hidden).toBe(true);
+      }
+      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
+      const refreshCount = controllerMocks.getCameraTelemetry.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(200);
+      expect(controllerMocks.getCameraTelemetry).toHaveBeenCalledTimes(refreshCount);
+      wrapper.unmount();
+      unmounted = true;
+    } finally {
+      if (!unmounted) {
+        wrapper.unmount();
+      }
+      vi.useRealTimers();
+    }
   });
 
   it('observes scene size and ignores resize callbacks after unmount', () => {

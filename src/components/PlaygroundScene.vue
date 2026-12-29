@@ -7,6 +7,7 @@ import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoard
 
 interface PaneBinding<T> {
   label: string;
+  hidden: boolean;
   on(event: 'change', callback: (event: { value: T }) => void): void;
 }
 
@@ -14,8 +15,9 @@ interface PlaygroundPane {
   addBinding<T extends object, K extends keyof T>(
     target: T,
     key: K,
-    options: { label: string; view?: 'color' }
+    options: { label: string; view?: 'color'; readonly?: boolean; hidden?: boolean }
   ): PaneBinding<T[K]>;
+  refresh(): void;
   dispose(): void;
 }
 
@@ -28,11 +30,67 @@ const debugPanelVisible = ref(false);
 
 let sceneController: CircuitBoardSceneController | undefined;
 let pane: PlaygroundPane | undefined;
+let cameraTelemetryBindings: PaneBinding<number>[] = [];
 let resizeObserver: ResizeObserver | undefined;
+let cameraTelemetryRefreshTimer: number | undefined;
 let usesWindowResize = false;
 
 const debugSettings = { enabled: false };
 const floorColorSettings = { color: '#000000' };
+const cameraTelemetrySettings = {
+  positionX: 0,
+  positionY: 0,
+  positionZ: 0,
+  pitch: 0,
+  yaw: 0,
+  roll: 0,
+  targetX: 0,
+  targetY: 0,
+  targetZ: 0
+};
+
+function refreshCameraTelemetry() {
+  const telemetry = sceneController?.getCameraTelemetry();
+  if (!telemetry) {
+    return;
+  }
+
+  Object.assign(cameraTelemetrySettings, {
+    positionX: telemetry.position.x,
+    positionY: telemetry.position.y,
+    positionZ: telemetry.position.z,
+    pitch: telemetry.orientation.pitch,
+    yaw: telemetry.orientation.yaw,
+    roll: telemetry.orientation.roll,
+    targetX: telemetry.target.x,
+    targetY: telemetry.target.y,
+    targetZ: telemetry.target.z
+  });
+  pane?.refresh();
+}
+
+function stopCameraTelemetryRefresh() {
+  if (cameraTelemetryRefreshTimer !== undefined) {
+    window.clearInterval(cameraTelemetryRefreshTimer);
+    cameraTelemetryRefreshTimer = undefined;
+  }
+}
+
+function setCameraTelemetryVisibility(visible: boolean) {
+  for (const binding of cameraTelemetryBindings) {
+    binding.hidden = !visible;
+  }
+}
+
+function setDebugMode(enabled: boolean) {
+  sceneController?.setDebug(enabled);
+  stopCameraTelemetryRefresh();
+  setCameraTelemetryVisibility(enabled);
+  if (enabled) {
+    refreshCameraTelemetry();
+    cameraTelemetryRefreshTimer = window.setInterval(refreshCameraTelemetry, 100);
+  }
+}
 
 function resizeScene() {
   if (!sceneController || !container.value) {
@@ -60,13 +118,61 @@ onMounted(() => {
     const debugBinding = pane.addBinding(debugSettings, 'enabled', {
       label: 'Debug mode'
     });
-    debugBinding.on('change', ({ value }) => sceneController?.setDebug(value));
+    debugBinding.on('change', ({ value }) => setDebugMode(value));
 
     const floorColorBinding = pane.addBinding(floorColorSettings, 'color', {
       label: 'Floor color',
       view: 'color'
     });
     floorColorBinding.on('change', ({ value }) => sceneController?.setFloorColor(value));
+
+    cameraTelemetryBindings = [
+      pane.addBinding(cameraTelemetrySettings, 'positionX', {
+        label: 'Position X',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'positionY', {
+        label: 'Position Y',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'positionZ', {
+        label: 'Position Z',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'pitch', {
+        label: 'Pitch (°)',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'yaw', {
+        label: 'Yaw (°)',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'roll', {
+        label: 'Roll (°)',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'targetX', {
+        label: 'Target X',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'targetY', {
+        label: 'Target Y',
+        readonly: true,
+        hidden: true
+      }),
+      pane.addBinding(cameraTelemetrySettings, 'targetZ', {
+        label: 'Target Z',
+        readonly: true,
+        hidden: true
+      })
+    ];
 
     const prefersReducedMotion =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -85,6 +191,7 @@ onMounted(() => {
 
     resizeScene();
   } catch {
+    stopCameraTelemetryRefresh();
     resizeObserver?.disconnect();
     resizeObserver = undefined;
     window.removeEventListener('resize', resizeScene);
@@ -92,6 +199,7 @@ onMounted(() => {
     usesWindowResize = false;
     pane?.dispose();
     pane = undefined;
+    cameraTelemetryBindings = [];
     sceneController?.dispose();
     sceneController = undefined;
     hasError.value = true;
@@ -99,6 +207,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  stopCameraTelemetryRefresh();
   resizeObserver?.disconnect();
 
   if (usesWindowResize) {
@@ -108,6 +217,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', toggleDebugPanel);
   pane?.dispose();
   pane = undefined;
+  cameraTelemetryBindings = [];
   sceneController?.dispose();
 });
 </script>
