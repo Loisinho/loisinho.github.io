@@ -1,4 +1,4 @@
-import { CameraHelper, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { CameraHelper, Material, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CameraTelemetryVisualizer } from '@/features/three/entities/CameraTelemetryVisualizer';
@@ -53,6 +53,44 @@ describe('CameraTelemetryVisualizer', () => {
     for (const dispose of disposals) {
       expect(dispose).toHaveBeenCalledOnce();
     }
+    expect(visualizer.object.children).toHaveLength(0);
+  });
+
+  it('ignores updates and visibility changes after disposal', () => {
+    const camera = new PerspectiveCamera();
+    const visualizer = new CameraTelemetryVisualizer(camera);
+    const helper = visualizer.object.getObjectByName('original-camera-helper') as CameraHelper;
+    const helperUpdate = vi.spyOn(helper, 'update');
+    const positionMarker = visualizer.object.getObjectByName('original-camera-position') as Mesh;
+    const positionBeforeDispose = positionMarker.position.clone();
+
+    visualizer.dispose();
+    camera.position.set(1, 2, 3);
+    visualizer.setDebug(true);
+    visualizer.update(new Vector3(4, 5, 6));
+
+    expect(visualizer.object.visible).toBe(false);
+    expect(helperUpdate).not.toHaveBeenCalled();
+    expect(positionMarker.position).toEqual(positionBeforeDispose);
+    expect(visualizer.object.children).toHaveLength(0);
+  });
+
+  it('disposes all helper materials when camera helper has multiple materials', () => {
+    const visualizer = new CameraTelemetryVisualizer(new PerspectiveCamera());
+    const helper = visualizer.object.getObjectByName('original-camera-helper') as CameraHelper;
+    const originalMaterial = helper.material as Material;
+    const secondMaterial = originalMaterial.clone();
+    Object.defineProperty(helper, 'material', {
+      configurable: true,
+      value: [originalMaterial, secondMaterial]
+    });
+    const originalMaterialDispose = vi.spyOn(originalMaterial, 'dispose');
+    const secondMaterialDispose = vi.spyOn(secondMaterial, 'dispose');
+
+    visualizer.dispose();
+
+    expect(originalMaterialDispose).toHaveBeenCalledOnce();
+    expect(secondMaterialDispose).toHaveBeenCalledOnce();
     expect(visualizer.object.children).toHaveLength(0);
   });
 });

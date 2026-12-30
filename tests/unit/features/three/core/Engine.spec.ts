@@ -29,7 +29,7 @@ describe('Engine', () => {
       vi.fn(() => 42)
     );
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
-    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 3 });
+    vi.stubGlobal('devicePixelRatio', 3);
   });
 
   afterEach(() => {
@@ -49,6 +49,35 @@ describe('Engine', () => {
     engine.dispose();
   });
 
+  it('uses pixelRatio 1 when devicePixelRatio is unavailable', () => {
+    vi.stubGlobal('devicePixelRatio', undefined);
+    const engine = new Engine(document.createElement('canvas'));
+
+    expect(rendererMocks.setPixelRatio).toHaveBeenCalledWith(1);
+    engine.dispose();
+  });
+
+  it('renders the scene with the provided camera', () => {
+    const engine = new Engine(document.createElement('canvas'));
+    const camera = new PerspectiveCamera();
+
+    engine.render(camera);
+
+    expect(engine.renderer.render).toHaveBeenCalledTimes(1);
+    expect(engine.renderer.render).toHaveBeenCalledWith(engine.scene, camera);
+    engine.dispose();
+  });
+
+  it('does not render if the engine has been disposed', () => {
+    const engine = new Engine(document.createElement('canvas'));
+    const camera = new PerspectiveCamera();
+
+    engine.dispose();
+    engine.render(camera);
+
+    expect(engine.renderer.render).not.toHaveBeenCalled();
+  });
+
   it('runs animation frames and cancels the pending frame exactly once on disposal', () => {
     const engine = new Engine(document.createElement('canvas'));
     const animate = vi.fn<(deltaTime: number) => void>();
@@ -65,14 +94,25 @@ describe('Engine', () => {
     frame?.(1000);
     expect(animate.mock.calls[0]).toEqual([0]);
     expect(window.requestAnimationFrame).toHaveBeenCalledTimes(2);
+    frame?.(5000);
+    expect(animate.mock.calls[1]).toEqual([0.1]);
 
     engine.dispose();
     engine.dispose();
 
     expect(window.cancelAnimationFrame).toHaveBeenCalledWith(42);
     expect(rendererMocks.dispose).toHaveBeenCalledOnce();
+    const renderCallCount = rendererMocks.render.mock.calls.length;
+    const resizeCallCount = rendererMocks.setSize.mock.calls.length;
+    const animationFrameCount = vi.mocked(window.requestAnimationFrame).mock.calls.length;
+    engine.resize(640, 360, new PerspectiveCamera());
+    engine.render(new PerspectiveCamera());
+    engine.start(animate, false);
+    expect(rendererMocks.render).toHaveBeenCalledTimes(renderCallCount);
+    expect(rendererMocks.setSize).toHaveBeenCalledTimes(resizeCallCount);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(animationFrameCount);
     frame?.(1016);
-    expect(animate).toHaveBeenCalledOnce();
+    expect(animate).toHaveBeenCalledTimes(2);
   });
 
   it('does not request animation frames when reduced motion is enabled', () => {

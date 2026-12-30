@@ -6,44 +6,61 @@ type PaneChangeHandler = (event: { value: boolean | string }) => void;
 type PaneBindingMock = {
   label: string;
   hidden: boolean;
-  options: { label: string; view?: string; readonly?: boolean; hidden?: boolean };
+  options: PaneOptionsMock;
   on: ReturnType<typeof vi.fn<(eventName: string, handler: PaneChangeHandler) => void>>;
+};
+type PaneAddBinding = (
+  target: TargetMock,
+  key: string,
+  options: PaneOptionsMock
+) => PaneBindingMock;
+type PaneTabMock = { pages: { addBinding: PaneAddBinding }[] };
+type PaneOptionsMock = {
+  label: string;
+  view?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  hidden?: boolean;
+};
+type TargetMock = {
+  position: { x: number; y: number; z: number };
+  target: { x: number; y: number; z: number };
+  pitch: number;
+  yaw: number;
+  roll: number;
 };
 
 const controllerMocks = vi.hoisted(() => ({
   resize: vi.fn<(width: number, height: number) => void>(),
   setDebug: vi.fn<(enabled: boolean) => void>(),
+  setDebugCamera: vi.fn<(enabled: boolean) => void>(),
   setFloorColor: vi.fn<(color: string) => void>(),
   cameraTelemetry: {
     position: { x: 1, y: 2, z: 3 },
-    orientation: { pitch: 4, yaw: 5, roll: 6 },
-    target: { x: 7, y: 8, z: 9 }
+    target: { x: 4, y: 5, z: 6 },
+    orientation: { pitch: 7, yaw: 8, roll: 9 }
   },
   getCameraTelemetry: vi.fn<
-    () => {
-      position: { x: number; y: number; z: number };
-      orientation: { pitch: number; yaw: number; roll: number };
-      target: { x: number; y: number; z: number };
-    }
+    () =>
+      | {
+          position: { x: number; y: number; z: number };
+          target: { x: number; y: number; z: number };
+          orientation: { pitch: number; yaw: number; roll: number };
+        }
+      | undefined
   >(),
   dispose: vi.fn<() => void>(),
   createdWith: vi.fn<(canvas: HTMLCanvasElement, options: { reducedMotion: boolean }) => void>()
 }));
 
 const paneMocks = vi.hoisted(() => ({
-  createdWith: vi.fn<(options: { container: HTMLElement }) => void>(),
-  addBinding:
-    vi.fn<
-      (
-        target: Record<string, unknown>,
-        key: string,
-        options: { label: string; view?: string; readonly?: boolean; hidden?: boolean }
-      ) => PaneBindingMock
-    >(),
+  createdWith: vi.fn<(options: { container: HTMLElement; title?: string }) => void>(),
+  addTab: vi.fn<(options: { pages: { title: string }[] }) => PaneTabMock>(),
+  addBinding: vi.fn<PaneAddBinding>(),
   dispose: vi.fn<() => void>(),
   refresh: vi.fn<() => void>(),
   bindings: new Map<string, PaneBindingMock>(),
-  targets: new Map<string, Record<string, unknown>>(),
+  targets: new Map<string, TargetMock>(),
   handlers: new Map<string, PaneChangeHandler>()
 }));
 
@@ -55,6 +72,7 @@ vi.mock('@/features/three/scene/CircuitBoardSceneController', () => ({
     return {
       resize: controllerMocks.resize,
       setDebug: controllerMocks.setDebug,
+      setDebugCamera: controllerMocks.setDebugCamera,
       setFloorColor: controllerMocks.setFloorColor,
       getCameraTelemetry: controllerMocks.getCameraTelemetry,
       dispose: controllerMocks.dispose
@@ -63,16 +81,17 @@ vi.mock('@/features/three/scene/CircuitBoardSceneController', () => ({
 }));
 
 vi.mock('tweakpane', () => ({
-  Pane: vi.fn<(options: { container: HTMLElement }) => object>(function MockPane(options: {
-    container: HTMLElement;
-  }) {
-    paneMocks.createdWith(options);
-    return {
-      addBinding: paneMocks.addBinding,
-      refresh: paneMocks.refresh,
-      dispose: paneMocks.dispose
-    };
-  })
+  Pane: vi.fn<(options: { container: HTMLElement; title?: string }) => object>(
+    function MockPane(options: { container: HTMLElement; title?: string }) {
+      paneMocks.createdWith(options);
+      return {
+        addBinding: paneMocks.addBinding,
+        addTab: paneMocks.addTab,
+        refresh: paneMocks.refresh,
+        dispose: paneMocks.dispose
+      };
+    }
+  )
 }));
 
 import PlaygroundScene from '@/components/PlaygroundScene.vue';
@@ -88,10 +107,13 @@ describe('PlaygroundScene', () => {
     paneMocks.handlers.clear();
     controllerMocks.cameraTelemetry = {
       position: { x: 1, y: 2, z: 3 },
-      orientation: { pitch: 4, yaw: 5, roll: 6 },
-      target: { x: 7, y: 8, z: 9 }
+      target: { x: 4, y: 5, z: 6 },
+      orientation: { pitch: 7, yaw: 8, roll: 9 }
     };
     controllerMocks.getCameraTelemetry.mockImplementation(() => controllerMocks.cameraTelemetry);
+    paneMocks.addTab.mockReturnValue({
+      pages: [{ addBinding: paneMocks.addBinding }, { addBinding: paneMocks.addBinding }]
+    });
     paneMocks.addBinding.mockImplementation((target, key, options) => {
       const binding: PaneBindingMock = {
         label: options.label,
@@ -105,7 +127,6 @@ describe('PlaygroundScene', () => {
       };
       paneMocks.bindings.set(key, binding);
       paneMocks.targets.set(key, target);
-      target[key] = key === 'enabled' ? false : '#000000';
       return binding;
     });
     vi.mocked(CircuitBoardSceneController).mockImplementation(function MockSceneController(
@@ -118,6 +139,7 @@ describe('PlaygroundScene', () => {
       return {
         resize: controllerMocks.resize,
         setDebug: controllerMocks.setDebug,
+        setDebugCamera: controllerMocks.setDebugCamera,
         setFloorColor: controllerMocks.setFloorColor,
         getCameraTelemetry: controllerMocks.getCameraTelemetry,
         dispose: controllerMocks.dispose
@@ -163,10 +185,19 @@ describe('PlaygroundScene', () => {
 
     expect(Pane).toHaveBeenCalledOnce();
     expect(paneMocks.createdWith).toHaveBeenCalledWith({
-      container: wrapper.get('[data-testid="debug-pane-host"]').element
+      container: wrapper.get('[data-testid="debug-pane-host"]').element,
+      title: 'Debug Mode'
     });
-    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
-    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+    expect(paneMocks.addTab).toHaveBeenCalledExactlyOnceWith({
+      pages: [{ title: 'Camera' }, { title: 'Stage' }]
+    });
+    expect(paneMocks.addBinding).toHaveBeenCalledTimes(8);
+    expect(wrapper.get('[data-testid="debug-pane-host"]').classes()).toEqual(
+      expect.arrayContaining(['w-64'])
+    );
+    expect(paneMocks.bindings.get('helpersEnabled')?.label).toBe('Helpers');
+    expect(paneMocks.bindings.get('cameraEnabled')?.label).toBe('B-cam');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor');
     expect(
       (wrapper.get('[data-testid="debug-pane-host"]').element as HTMLElement).style.display
     ).toBe('none');
@@ -183,6 +214,15 @@ describe('PlaygroundScene', () => {
     expect(paneMocks.dispose).toHaveBeenCalledOnce();
   });
 
+  it('skips page bindings when there are no pages in the tab', () => {
+    paneMocks.addTab.mockReturnValueOnce({ pages: [] });
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+
+    expect(paneMocks.addBinding).toHaveBeenCalledTimes(1);
+
+    wrapper.unmount();
+  });
+
   it('toggles the hidden pane with Ctrl+D or Cmd+D and removes the listener', async () => {
     const addListener = vi.spyOn(window, 'addEventListener');
     const removeListener = vi.spyOn(window, 'removeEventListener');
@@ -190,6 +230,15 @@ describe('PlaygroundScene', () => {
     const paneHost = wrapper.get('[data-testid="debug-pane-host"]').element as HTMLElement;
 
     expect(paneHost.style.display).toBe('none');
+    const singleKey = new KeyboardEvent('keydown', {
+      key: 'd',
+      cancelable: true
+    });
+    window.dispatchEvent(singleKey);
+    await nextTick();
+    expect(singleKey.defaultPrevented).toBe(false);
+    expect(paneHost.style.display).toBe('none');
+
     const ctrlShortcut = new KeyboardEvent('keydown', {
       key: 'd',
       ctrlKey: true,
@@ -214,32 +263,40 @@ describe('PlaygroundScene', () => {
     wrapper.unmount();
 
     expect(removeListener).toHaveBeenCalledWith('keydown', expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith('resize', expect.any(Function));
   });
 
   it('forwards pane controls and keeps pane labels in English across locale changes', async () => {
     i18n.global.locale.value = 'es';
     const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
-    const debugChange = paneMocks.handlers.get('enabled');
+    const debugChange = paneMocks.handlers.get('helpersEnabled');
+    const debugCameraChange = paneMocks.handlers.get('cameraEnabled');
     const colorChange = paneMocks.handlers.get('color');
 
     expect(debugChange).toBeDefined();
+    expect(debugCameraChange).toBeDefined();
     expect(colorChange).toBeDefined();
     debugChange?.({ value: true });
+    debugCameraChange?.({ value: true });
     colorChange?.({ value: '#123456' });
     expect(controllerMocks.setDebug).toHaveBeenCalledWith(true);
+    expect(controllerMocks.setDebugCamera).toHaveBeenCalledWith(true);
     expect(controllerMocks.setFloorColor).toHaveBeenCalledWith('#123456');
-    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
-    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+    expect(paneMocks.bindings.get('helpersEnabled')?.label).toBe('Helpers');
+    expect(paneMocks.bindings.get('cameraEnabled')?.label).toBe('B-cam');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor');
 
     i18n.global.locale.value = 'en';
     await nextTick();
-    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
-    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+    expect(paneMocks.bindings.get('helpersEnabled')?.label).toBe('Helpers');
+    expect(paneMocks.bindings.get('cameraEnabled')?.label).toBe('B-cam');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor');
 
     i18n.global.locale.value = 'es';
     await nextTick();
-    expect(paneMocks.bindings.get('enabled')?.label).toBe('Debug mode');
-    expect(paneMocks.bindings.get('color')?.label).toBe('Floor color');
+    expect(paneMocks.bindings.get('helpersEnabled')?.label).toBe('Helpers');
+    expect(paneMocks.bindings.get('cameraEnabled')?.label).toBe('B-cam');
+    expect(paneMocks.bindings.get('color')?.label).toBe('Floor');
 
     wrapper.unmount();
   });
@@ -250,84 +307,56 @@ describe('PlaygroundScene', () => {
     let unmounted = false;
 
     try {
-      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('helpersEnabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('cameraEnabled')?.hidden).toBe(false);
       expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
-      for (const key of [
-        'positionX',
-        'positionY',
-        'positionZ',
-        'pitch',
-        'yaw',
-        'roll',
-        'targetX',
-        'targetY',
-        'targetZ'
-      ]) {
+      for (const key of ['position', 'target', 'pitch', 'yaw', 'roll']) {
         expect(paneMocks.bindings.get(key)?.hidden).toBe(true);
       }
 
-      expect(paneMocks.bindings.get('positionX')).toMatchObject({
-        label: 'Position X',
-        options: { readonly: true, hidden: true }
+      expect(paneMocks.bindings.get('position')).toMatchObject({
+        label: 'Pos X,Y,Z',
+        options: { hidden: true }
       });
-      expect(paneMocks.bindings.get('positionY')?.label).toBe('Position Y');
-      expect(paneMocks.bindings.get('positionZ')?.label).toBe('Position Z');
+      expect(paneMocks.bindings.get('target')).toMatchObject({
+        label: 'Trg X,Y,Z',
+        options: { hidden: true }
+      });
       expect(paneMocks.bindings.get('pitch')?.label).toBe('Pitch (°)');
       expect(paneMocks.bindings.get('yaw')?.label).toBe('Yaw (°)');
       expect(paneMocks.bindings.get('roll')?.label).toBe('Roll (°)');
-      expect(paneMocks.bindings.get('targetX')?.label).toBe('Target X');
-      expect(paneMocks.bindings.get('targetY')?.label).toBe('Target Y');
-      expect(paneMocks.bindings.get('targetZ')?.label).toBe('Target Z');
 
-      paneMocks.handlers.get('enabled')?.({ value: true });
+      paneMocks.handlers.get('helpersEnabled')?.({ value: true });
       expect(controllerMocks.setDebug).toHaveBeenCalledWith(true);
-      for (const key of [
-        'positionX',
-        'positionY',
-        'positionZ',
-        'pitch',
-        'yaw',
-        'roll',
-        'targetX',
-        'targetY',
-        'targetZ'
-      ]) {
+      for (const key of ['position', 'target', 'pitch', 'yaw', 'roll']) {
         expect(paneMocks.bindings.get(key)?.hidden).toBe(false);
       }
-      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('helpersEnabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('cameraEnabled')?.hidden).toBe(false);
       expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
-      expect(paneMocks.targets.get('positionX')?.positionX).toBe(1);
-      expect(paneMocks.targets.get('pitch')?.pitch).toBe(4);
-      expect(paneMocks.targets.get('targetZ')?.targetZ).toBe(9);
+      expect(paneMocks.targets.get('position')?.position.x).toBe(1);
+      expect(paneMocks.targets.get('target')?.target.z).toBe(6);
+      expect(paneMocks.targets.get('pitch')?.pitch).toBe(7);
       expect(paneMocks.refresh).toHaveBeenCalledOnce();
 
       controllerMocks.cameraTelemetry = {
         position: { x: 10, y: 11, z: 12 },
-        orientation: { pitch: 13, yaw: 14, roll: 15 },
-        target: { x: 16, y: 17, z: 18 }
+        target: { x: 13, y: 14, z: 15 },
+        orientation: { pitch: 16, yaw: 17, roll: 18 }
       };
       await vi.advanceTimersByTimeAsync(100);
-      expect(paneMocks.targets.get('positionX')?.positionX).toBe(10);
-      expect(paneMocks.targets.get('roll')?.roll).toBe(15);
-      expect(paneMocks.targets.get('targetZ')?.targetZ).toBe(18);
+      expect(paneMocks.targets.get('position')?.position.x).toBe(10);
+      expect(paneMocks.targets.get('target')?.target.z).toBe(15);
+      expect(paneMocks.targets.get('roll')?.roll).toBe(18);
       expect(paneMocks.refresh).toHaveBeenCalledTimes(2);
 
-      paneMocks.handlers.get('enabled')?.({ value: false });
+      paneMocks.handlers.get('helpersEnabled')?.({ value: false });
       expect(controllerMocks.setDebug).toHaveBeenLastCalledWith(false);
-      for (const key of [
-        'positionX',
-        'positionY',
-        'positionZ',
-        'pitch',
-        'yaw',
-        'roll',
-        'targetX',
-        'targetY',
-        'targetZ'
-      ]) {
+      for (const key of ['position', 'target', 'pitch', 'yaw', 'roll']) {
         expect(paneMocks.bindings.get(key)?.hidden).toBe(true);
       }
-      expect(paneMocks.bindings.get('enabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('helpersEnabled')?.hidden).toBe(false);
+      expect(paneMocks.bindings.get('cameraEnabled')?.hidden).toBe(false);
       expect(paneMocks.bindings.get('color')?.hidden).toBe(false);
       const refreshCount = controllerMocks.getCameraTelemetry.mock.calls.length;
       await vi.advanceTimersByTimeAsync(200);
@@ -338,6 +367,29 @@ describe('PlaygroundScene', () => {
       if (!unmounted) {
         wrapper.unmount();
       }
+      vi.useRealTimers();
+    }
+  });
+
+  it('skips unavailable telemetry and stops refreshing when unmounted in debug mode', async () => {
+    vi.useFakeTimers();
+    controllerMocks.getCameraTelemetry.mockReturnValueOnce(undefined);
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+    const initialRefreshCount = paneMocks.refresh.mock.calls.length;
+
+    try {
+      paneMocks.handlers.get('helpersEnabled')?.({ value: true });
+      expect(paneMocks.refresh).toHaveBeenCalledTimes(initialRefreshCount);
+
+      await vi.advanceTimersByTimeAsync(100);
+      expect(controllerMocks.getCameraTelemetry).toHaveBeenCalledTimes(2);
+
+      const callCountBeforeUnmount = controllerMocks.getCameraTelemetry.mock.calls.length;
+      wrapper.unmount();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(controllerMocks.getCameraTelemetry).toHaveBeenCalledTimes(callCountBeforeUnmount);
+    } finally {
+      wrapper.unmount();
       vi.useRealTimers();
     }
   });
@@ -391,6 +443,17 @@ describe('PlaygroundScene', () => {
     wrapper.unmount();
   });
 
+  it('passes reduced-motion false when matchMedia is unavailable', () => {
+    vi.stubGlobal('matchMedia', undefined);
+
+    const wrapper = mount(PlaygroundScene, { global: { plugins: [i18n] } });
+
+    expect(controllerMocks.createdWith).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), {
+      reducedMotion: false
+    });
+    wrapper.unmount();
+  });
+
   it('shows the localized fallback when scene initialization fails', async () => {
     vi.mocked(CircuitBoardSceneController).mockImplementationOnce(function MockFailedController() {
       throw new Error('WebGL is unavailable');
@@ -403,6 +466,7 @@ describe('PlaygroundScene', () => {
       'No se pudo iniciar la escena 3D en este navegador.'
     );
     expect(wrapper.find('canvas').exists()).toBe(false);
+    expect(paneMocks.dispose).toHaveBeenCalledOnce();
 
     wrapper.unmount();
   });

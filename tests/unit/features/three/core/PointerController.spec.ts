@@ -95,4 +95,74 @@ describe('PointerController', () => {
     expect(entity.onPointerEnter).toHaveBeenCalledOnce();
     expect(entity.onPointerLeave).toHaveBeenCalledOnce();
   });
+
+  it('switches hover between entities and clears hover when a raycast misses', () => {
+    const nextEntity = new TestEntity();
+    const controller = new PointerController(canvas, new Object3D() as never, [entity, nextEntity]);
+
+    raycastMocks.object = entity.object;
+    dispatch('pointermove', 10, 10);
+    raycastMocks.object = nextEntity.object;
+    dispatch('pointermove', 20, 20);
+    expect(entity.onPointerEnter).toHaveBeenCalledOnce();
+    expect(entity.onPointerLeave).toHaveBeenCalledOnce();
+    expect(nextEntity.onPointerEnter).toHaveBeenCalledOnce();
+    expect(nextEntity.onPointerLeave).not.toHaveBeenCalled();
+
+    raycastMocks.object = undefined;
+    dispatch('pointermove', 30, 30);
+    expect(nextEntity.onPointerLeave).toHaveBeenCalledOnce();
+    controller.dispose();
+  });
+
+  it('does not raycast when the canvas has zero-size bounds', () => {
+    vi.mocked(canvas.getBoundingClientRect).mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 0,
+      bottom: 100,
+      width: 0,
+      height: 100,
+      toJSON: () => ({})
+    });
+    const controller = new PointerController(canvas, new Object3D() as never, [entity]);
+
+    dispatch('pointermove', 10, 10);
+
+    expect(raycastMocks.setFromCamera).not.toHaveBeenCalled();
+    expect(raycastMocks.intersectObjects).not.toHaveBeenCalled();
+    expect(entity.onPointerEnter).not.toHaveBeenCalled();
+    controller.dispose();
+  });
+
+  it('does not process pointer movement when disposed', () => {
+    const addListener = vi.spyOn(canvas, 'addEventListener');
+    const controller = new PointerController(canvas, new Object3D() as never, [entity]);
+    const pointerMoveHandler = addListener.mock.calls.find(([type]) => type === 'pointermove')?.[1];
+
+    controller.dispose();
+    expect(pointerMoveHandler).toBeDefined();
+
+    (pointerMoveHandler as EventListener)(
+      new MouseEvent('pointermove', { clientX: 10, clientY: 10 })
+    );
+
+    expect(raycastMocks.setFromCamera).not.toHaveBeenCalled();
+    expect(raycastMocks.intersectObjects).not.toHaveBeenCalled();
+    expect(entity.onPointerEnter).not.toHaveBeenCalled();
+  });
+
+  it('does not call onClick when no entity is found', () => {
+    const controller = new PointerController(canvas, new Object3D() as never, [entity]);
+    raycastMocks.object = undefined;
+
+    dispatch('click', 10, 10);
+
+    expect(raycastMocks.setFromCamera).toHaveBeenCalledOnce();
+    expect(raycastMocks.intersectObjects).toHaveBeenCalledOnce();
+    expect(entity.onClick).not.toHaveBeenCalled();
+    controller.dispose();
+  });
 });

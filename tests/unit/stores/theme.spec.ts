@@ -132,6 +132,11 @@ describe('theme store', () => {
   });
 
   it('falls back to light when matchMedia is unavailable', () => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: undefined
+    });
+
     setActivePinia(createPinia());
 
     const themeStore = useThemeStore();
@@ -150,11 +155,17 @@ describe('theme store', () => {
     expect(window.localStorage.getItem('app-theme')).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
 
-    themeStore.setTheme('light');
+    themeStore.toggleTheme();
 
     expect(themeStore.preference).toBe('light');
     expect(window.localStorage.getItem('app-theme')).toBe('light');
     expect(document.documentElement.dataset.theme).toBe('light');
+
+    themeStore.setTheme('dark');
+
+    expect(themeStore.preference).toBe('dark');
+    expect(window.localStorage.getItem('app-theme')).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('keeps the in-memory theme update when writing local storage is blocked', () => {

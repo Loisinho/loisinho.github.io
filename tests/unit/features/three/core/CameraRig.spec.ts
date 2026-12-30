@@ -115,4 +115,17 @@ describe('CameraRig', () => {
     expect(primaryControls.dispose).toHaveBeenCalledOnce();
     expect(debugControls.dispose).toHaveBeenCalledOnce();
   });
+
+  it('immediately completes transitions with zero or negative durations', () => {
+    const rig = new CameraRig(document.createElement('canvas'));
+
+    for (const duration of [0, -1]) {
+      const position: [number, number, number] = [duration, 3, 5];
+      rig.transitionTo(position, duration);
+
+      expect(rig.camera.position.toArray()).toEqual(position);
+    }
+
+    rig.dispose();
+  });
 });

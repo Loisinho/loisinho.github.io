@@ -1,16 +1,17 @@
-import { CameraRig } from '../core/CameraRig';
 import type { CameraTelemetry } from '../core/CameraRig';
+import { CameraRig } from '../core/CameraRig';
 import { Engine } from '../core/Engine';
 import { LightingRig } from '../core/LightingRig';
 import { PointerController } from '../core/PointerController';
+import type { BaseEntity } from '../entities/BaseEntity';
 import { CameraTelemetryVisualizer } from '../entities/CameraTelemetryVisualizer';
 import { ContainerEntity } from '../entities/ContainerEntity';
-import type { BaseEntity } from '../entities/BaseEntity';
 import { StageFloor } from '../entities/StageFloor';
 
 export interface CircuitBoardSceneOptions {
   reducedMotion?: boolean;
   debug?: boolean;
+  debugCamera?: boolean;
 }
 
 export class CircuitBoardSceneController {
@@ -24,19 +25,21 @@ export class CircuitBoardSceneController {
   private entities: BaseEntity[] = [];
   private disposed = false;
   private debugEnabled = false;
+  private debugCameraEnabled = false;
   private width = 1;
   private height = 1;
 
   constructor(
     canvas: HTMLCanvasElement,
-    { reducedMotion = false, debug = false }: CircuitBoardSceneOptions = {}
+    { reducedMotion = false, debug = false, debugCamera = false }: CircuitBoardSceneOptions = {}
   ) {
     this.canvas = canvas;
     this.engine = new Engine(canvas);
 
     try {
       this.cameraRig = new CameraRig(canvas);
-      this.cameraRig.setDebug(debug);
+      this.debugCameraEnabled = debugCamera;
+      this.cameraRig.setDebug(debugCamera);
       this.debugEnabled = debug;
       this.cameraTelemetryVisualizer = new CameraTelemetryVisualizer(this.cameraRig.camera);
       this.cameraTelemetryVisualizer.setDebug(debug);
@@ -82,9 +85,21 @@ export class CircuitBoardSceneController {
     }
 
     this.debugEnabled = enabled;
-    this.cameraRig?.setDebug(enabled);
     this.cameraTelemetryVisualizer?.setDebug(enabled);
     this.stageFloor?.setDebug(enabled);
+  }
+
+  setDebugCamera(enabled: boolean) {
+    if (this.disposed) {
+      return;
+    }
+
+    if (this.debugCameraEnabled === enabled) {
+      return;
+    }
+
+    this.debugCameraEnabled = enabled;
+    this.cameraRig?.setDebug(enabled);
     if (this.cameraRig && this.entities.length > 0) {
       this.pointerController?.dispose();
       this.pointerController = new PointerController(

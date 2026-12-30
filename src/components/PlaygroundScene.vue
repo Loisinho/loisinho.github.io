@@ -1,24 +1,33 @@
 <script setup lang="ts">
-import { Pane } from 'tweakpane';
+import { Pane, type TabParams } from 'tweakpane';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { CircuitBoardSceneController } from '@/features/three/scene/CircuitBoardSceneController';
 
 interface PaneBinding<T> {
-  label: string;
   hidden: boolean;
   on(event: 'change', callback: (event: { value: T }) => void): void;
 }
 
-interface PlaygroundPane {
+interface PlaygroundPane extends Pick<Pane, 'dispose'> {
   addBinding<T extends object, K extends keyof T>(
     target: T,
     key: K,
-    options: { label: string; view?: 'color'; readonly?: boolean; hidden?: boolean }
+    options: {
+      label: string;
+      view?: 'color';
+      disabled?: boolean;
+      readonly?: boolean;
+      hidden?: boolean;
+    }
   ): PaneBinding<T[K]>;
+  addTab(options: TabParams): PlaygroundTab;
   refresh(): void;
-  dispose(): void;
+}
+
+interface PlaygroundTab {
+  pages: PlaygroundPane[];
 }
 
 const { t } = useI18n();
@@ -30,24 +39,20 @@ const debugPanelVisible = ref(false);
 
 let sceneController: CircuitBoardSceneController | undefined;
 let pane: PlaygroundPane | undefined;
-let cameraTelemetryBindings: PaneBinding<number>[] = [];
+let cameraTelemetryBindings: Array<{ hidden: boolean }> = [];
 let resizeObserver: ResizeObserver | undefined;
 let cameraTelemetryRefreshTimer: number | undefined;
-let usesWindowResize = false;
 
-const debugSettings = { enabled: false };
-const floorColorSettings = { color: '#000000' };
+const helpersSettings = { helpersEnabled: false };
+const debugCameraSettings = { cameraEnabled: false };
 const cameraTelemetrySettings = {
-  positionX: 0,
-  positionY: 0,
-  positionZ: 0,
+  position: { x: 0, y: 0, z: 0 },
+  target: { x: 0, y: 0, z: 0 },
   pitch: 0,
   yaw: 0,
-  roll: 0,
-  targetX: 0,
-  targetY: 0,
-  targetZ: 0
+  roll: 0
 };
+const floorColorSettings = { color: '#000000' };
 
 function refreshCameraTelemetry() {
   const telemetry = sceneController?.getCameraTelemetry();
@@ -56,15 +61,11 @@ function refreshCameraTelemetry() {
   }
 
   Object.assign(cameraTelemetrySettings, {
-    positionX: telemetry.position.x,
-    positionY: telemetry.position.y,
-    positionZ: telemetry.position.z,
+    position: { x: telemetry.position.x, y: telemetry.position.y, z: telemetry.position.z },
+    target: { x: telemetry.target.x, y: telemetry.target.y, z: telemetry.target.z },
     pitch: telemetry.orientation.pitch,
     yaw: telemetry.orientation.yaw,
-    roll: telemetry.orientation.roll,
-    targetX: telemetry.target.x,
-    targetY: telemetry.target.y,
-    targetZ: telemetry.target.z
+    roll: telemetry.orientation.roll
   });
   pane?.refresh();
 }
@@ -92,6 +93,10 @@ function setDebugMode(enabled: boolean) {
   }
 }
 
+function setDebugCamera(enabled: boolean) {
+  sceneController?.setDebugCamera(enabled);
+}
+
 function resizeScene() {
   if (!sceneController || !container.value) {
     return;
@@ -108,71 +113,85 @@ function toggleDebugPanel(event: KeyboardEvent) {
   }
 }
 
+function disposeResources() {
+  stopCameraTelemetryRefresh();
+  resizeObserver?.disconnect();
+  resizeObserver = undefined;
+  window.removeEventListener('resize', resizeScene);
+  window.removeEventListener('keydown', toggleDebugPanel);
+  pane?.dispose();
+  pane = undefined;
+  cameraTelemetryBindings = [];
+  sceneController?.dispose();
+  sceneController = undefined;
+}
+
 onMounted(() => {
   if (!canvas.value || !paneHost.value) {
     return;
   }
 
   try {
-    pane = new Pane({ container: paneHost.value }) as unknown as PlaygroundPane;
-    const debugBinding = pane.addBinding(debugSettings, 'enabled', {
-      label: 'Debug mode'
-    });
-    debugBinding.on('change', ({ value }) => setDebugMode(value));
+    pane = new Pane({
+      container: paneHost.value,
+      title: 'Debug Mode'
+    }) as Pane & PlaygroundPane;
 
-    const floorColorBinding = pane.addBinding(floorColorSettings, 'color', {
-      label: 'Floor color',
-      view: 'color'
+    const helpersBinding = pane.addBinding(helpersSettings, 'helpersEnabled', {
+      label: 'Helpers'
     });
-    floorColorBinding.on('change', ({ value }) => sceneController?.setFloorColor(value));
+    helpersBinding.on('change', ({ value }) => setDebugMode(value));
 
-    cameraTelemetryBindings = [
-      pane.addBinding(cameraTelemetrySettings, 'positionX', {
-        label: 'Position X',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'positionY', {
-        label: 'Position Y',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'positionZ', {
-        label: 'Position Z',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'pitch', {
-        label: 'Pitch (°)',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'yaw', {
-        label: 'Yaw (°)',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'roll', {
-        label: 'Roll (°)',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'targetX', {
-        label: 'Target X',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'targetY', {
-        label: 'Target Y',
-        readonly: true,
-        hidden: true
-      }),
-      pane.addBinding(cameraTelemetrySettings, 'targetZ', {
-        label: 'Target Z',
-        readonly: true,
-        hidden: true
-      })
-    ];
+    const debugTab = pane.addTab({
+      pages: [{ title: 'Camera' }, { title: 'Stage' }]
+    });
+
+    const cameraPage = debugTab.pages[0];
+    if (cameraPage) {
+      const debugCameraBinding = cameraPage.addBinding(debugCameraSettings, 'cameraEnabled', {
+        label: 'B-cam'
+      });
+      debugCameraBinding.on('change', ({ value }) => setDebugCamera(value));
+
+      cameraTelemetryBindings = [
+        cameraPage.addBinding(cameraTelemetrySettings, 'position', {
+          label: 'Pos X,Y,Z',
+          disabled: true,
+          hidden: true
+        }),
+        cameraPage.addBinding(cameraTelemetrySettings, 'target', {
+          label: 'Trg X,Y,Z',
+          disabled: true,
+          hidden: true
+        }),
+        cameraPage.addBinding(cameraTelemetrySettings, 'pitch', {
+          label: 'Pitch (°)',
+          disabled: true,
+          hidden: true
+        }),
+        cameraPage.addBinding(cameraTelemetrySettings, 'yaw', {
+          label: 'Yaw (°)',
+          disabled: true,
+          hidden: true
+        }),
+        cameraPage.addBinding(cameraTelemetrySettings, 'roll', {
+          label: 'Roll (°)',
+          disabled: true,
+          hidden: true
+        })
+      ];
+    }
+
+    const stagePage = debugTab.pages[1];
+    if (stagePage) {
+      const floorColorBinding = stagePage.addBinding(floorColorSettings, 'color', {
+        label: 'Floor',
+        view: 'color'
+      });
+      floorColorBinding.on('change', ({ value }: { value: string }) =>
+        sceneController?.setFloorColor(value)
+      );
+    }
 
     const prefersReducedMotion =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -186,40 +205,16 @@ onMounted(() => {
       resizeObserver.observe(container.value);
     } else {
       window.addEventListener('resize', resizeScene);
-      usesWindowResize = true;
     }
 
     resizeScene();
   } catch {
-    stopCameraTelemetryRefresh();
-    resizeObserver?.disconnect();
-    resizeObserver = undefined;
-    window.removeEventListener('resize', resizeScene);
-    window.removeEventListener('keydown', toggleDebugPanel);
-    usesWindowResize = false;
-    pane?.dispose();
-    pane = undefined;
-    cameraTelemetryBindings = [];
-    sceneController?.dispose();
-    sceneController = undefined;
+    disposeResources();
     hasError.value = true;
   }
 });
 
-onBeforeUnmount(() => {
-  stopCameraTelemetryRefresh();
-  resizeObserver?.disconnect();
-
-  if (usesWindowResize) {
-    window.removeEventListener('resize', resizeScene);
-  }
-
-  window.removeEventListener('keydown', toggleDebugPanel);
-  pane?.dispose();
-  pane = undefined;
-  cameraTelemetryBindings = [];
-  sceneController?.dispose();
-});
+onBeforeUnmount(disposeResources);
 </script>
 
 <template>
@@ -230,7 +225,7 @@ onBeforeUnmount(() => {
     <div
       v-show="debugPanelVisible"
       ref="paneHost"
-      class="absolute top-3 right-3 z-10"
+      class="absolute top-3 right-3 z-10 w-64"
       data-testid="debug-pane-host"
     />
     <canvas

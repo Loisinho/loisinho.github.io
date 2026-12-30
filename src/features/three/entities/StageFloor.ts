@@ -47,11 +47,10 @@ export class StageFloor {
       return;
     }
 
-    if (this.debugObjects) {
-      this.object.remove(this.debugObjects);
-      this.disposeObjects(this.debugObjects);
-      this.debugObjects = undefined;
-    }
+    const helpers = this.debugObjects!;
+    this.object.remove(helpers);
+    this.disposeObjects(helpers);
+    this.debugObjects = undefined;
   }
 
   setColor(color: string) {

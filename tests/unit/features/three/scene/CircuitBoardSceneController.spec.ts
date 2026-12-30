@@ -17,6 +17,7 @@ const ownershipMocks = vi.hoisted(() => ({
     controls: { target: {} },
     debugCamera: {},
     activeCamera: {} as object,
+    createCamera: vi.fn<() => object>(),
     setDebug: vi.fn<(enabled: boolean) => void>(),
     getCameraTelemetry: vi.fn<() => object>(),
     update: vi.fn<(deltaTime: number) => void>(),
@@ -186,6 +187,19 @@ describe('CircuitBoardSceneController', () => {
     expect(ownershipMocks.pointerController.dispose).not.toHaveBeenCalled();
   });
 
+  it('disposes the engine if camera rig initialization fails', () => {
+    vi.mocked(CameraRig).mockImplementationOnce(function MockFailedCameraRig() {
+      throw new Error('Camera initialization failed');
+    });
+
+    expect(() => new CircuitBoardSceneController(document.createElement('canvas'))).toThrow(
+      'Camera initialization failed'
+    );
+    expect(ownershipMocks.cameraTelemetryVisualizer.dispose).not.toHaveBeenCalled();
+    expect(ownershipMocks.cameraRig.dispose).not.toHaveBeenCalled();
+    expect(ownershipMocks.engine.dispose).toHaveBeenCalledOnce();
+  });
+
   it('forwards debug mode to the stage floor', () => {
     const controller = new CircuitBoardSceneController(document.createElement('canvas'));
     const telemetry = {
@@ -197,36 +211,97 @@ describe('CircuitBoardSceneController', () => {
 
     controller.setDebug(true);
     controller.setFloorColor('#123456');
-    controller.resize(640, 360);
-    ownershipMocks.frame?.(0.016);
-
+    controller.setDebugCamera(true);
     expect(ownershipMocks.cameraRig.setDebug).toHaveBeenLastCalledWith(true);
+    expect(ownershipMocks.pointerController.dispose).toHaveBeenCalledOnce();
+    expect(PointerController).toHaveBeenCalledTimes(2);
     expect(PointerController).toHaveBeenLastCalledWith(
       expect.any(HTMLCanvasElement),
       ownershipMocks.cameraRig.debugCamera,
       [ownershipMocks.entity]
     );
-    expect(ownershipMocks.pointerController.dispose).toHaveBeenCalledOnce();
+    controller.resize(640, 360);
     expect(ownershipMocks.engine.resize).toHaveBeenLastCalledWith(
       640,
       360,
       ownershipMocks.cameraRig.debugCamera
     );
-    expect(ownershipMocks.engine.render).toHaveBeenLastCalledWith(
-      ownershipMocks.cameraRig.debugCamera
-    );
+    ownershipMocks.frame?.(0.016);
+
     expect(controller.getCameraTelemetry()).toBe(telemetry);
     expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledExactlyOnceWith(true);
     expect(ownershipMocks.cameraTelemetryVisualizer.setDebug).toHaveBeenCalledWith(true);
     expect(ownershipMocks.stageFloor.setColor).toHaveBeenCalledExactlyOnceWith('#123456');
     expect(ownershipMocks.entity.update).toHaveBeenCalledExactlyOnceWith(0.016);
+    expect(ownershipMocks.engine.render).toHaveBeenLastCalledWith(
+      ownershipMocks.cameraRig.debugCamera
+    );
+
+    controller.setDebugCamera(false);
+    expect(ownershipMocks.cameraRig.setDebug).toHaveBeenLastCalledWith(false);
+    expect(ownershipMocks.pointerController.dispose).toHaveBeenCalledTimes(2);
+    expect(PointerController).toHaveBeenCalledTimes(3);
+    expect(PointerController).toHaveBeenLastCalledWith(
+      expect.any(HTMLCanvasElement),
+      ownershipMocks.cameraRig.camera,
+      [ownershipMocks.entity]
+    );
+    expect(ownershipMocks.engine.resize).toHaveBeenLastCalledWith(
+      640,
+      360,
+      ownershipMocks.cameraRig.camera
+    );
 
     controller.dispose();
+    const renderCallCount = ownershipMocks.engine.render.mock.calls.length;
+    const resizeCallCount = ownershipMocks.engine.resize.mock.calls.length;
+    const pointerControllerCallCount = vi.mocked(PointerController).mock.calls.length;
+    const cameraRigDebugCallCount = ownershipMocks.cameraRig.setDebug.mock.calls.length;
+    const floorDebugCallCount = ownershipMocks.stageFloor.setDebug.mock.calls.length;
+    const visualizerDebugCallCount =
+      ownershipMocks.cameraTelemetryVisualizer.setDebug.mock.calls.length;
     controller.setDebug(false);
+    controller.setDebugCamera(true);
     controller.setFloorColor('#deded5');
-    expect(ownershipMocks.cameraRig.setDebug).toHaveBeenCalledTimes(2);
-    expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledTimes(1);
-    expect(ownershipMocks.cameraTelemetryVisualizer.setDebug).toHaveBeenCalledTimes(2);
+    ownershipMocks.frame?.(0.032);
+    controller.resize(100, 100);
+    expect(ownershipMocks.engine.render).toHaveBeenCalledTimes(renderCallCount);
+    expect(ownershipMocks.engine.resize).toHaveBeenCalledTimes(resizeCallCount);
+    expect(PointerController).toHaveBeenCalledTimes(pointerControllerCallCount);
+    expect(ownershipMocks.cameraRig.setDebug).toHaveBeenCalledTimes(cameraRigDebugCallCount);
+    expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledTimes(floorDebugCallCount);
+    expect(ownershipMocks.cameraTelemetryVisualizer.setDebug).toHaveBeenCalledTimes(
+      visualizerDebugCallCount
+    );
     expect(ownershipMocks.stageFloor.setColor).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reapply debug settings when they have not changed', () => {
+    const controller = new CircuitBoardSceneController(document.createElement('canvas'));
+
+    controller.setDebug(false);
+    controller.setDebugCamera(false);
+
+    expect(ownershipMocks.cameraTelemetryVisualizer.setDebug).toHaveBeenCalledTimes(1);
+    expect(ownershipMocks.stageFloor.setDebug).not.toHaveBeenCalled();
+    expect(ownershipMocks.cameraRig.setDebug).toHaveBeenCalledTimes(1);
+    expect(ownershipMocks.pointerController.dispose).not.toHaveBeenCalled();
+    expect(PointerController).toHaveBeenCalledOnce();
+    expect(ownershipMocks.engine.resize).toHaveBeenCalledOnce();
+
+    controller.setDebug(true);
+    controller.setDebugCamera(true);
+
+    controller.setDebug(true);
+    controller.setDebugCamera(true);
+
+    expect(ownershipMocks.cameraTelemetryVisualizer.setDebug).toHaveBeenCalledTimes(2);
+    expect(ownershipMocks.stageFloor.setDebug).toHaveBeenCalledOnce();
+    expect(ownershipMocks.cameraRig.setDebug).toHaveBeenCalledTimes(2);
+    expect(ownershipMocks.pointerController.dispose).toHaveBeenCalledOnce();
+    expect(PointerController).toHaveBeenCalledTimes(2);
+    expect(ownershipMocks.engine.resize).toHaveBeenCalledTimes(2);
+
+    controller.dispose();
   });
 });

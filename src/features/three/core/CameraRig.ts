@@ -15,8 +15,8 @@ export interface CameraTelemetryOrientation {
 
 export interface CameraTelemetry {
   readonly position: CameraTelemetryVector3;
-  readonly orientation: CameraTelemetryOrientation;
   readonly target: CameraTelemetryVector3;
+  readonly orientation: CameraTelemetryOrientation;
 }
 
 export class CameraRig {
@@ -39,12 +39,12 @@ export class CameraRig {
     | undefined;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    this.camera = this.createCamera();
     this.camera.position.set(-4, 2, 8);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
 
-    this.debugCamera = new PerspectiveCamera(45, 1, 0.1, 100);
+    this.debugCamera = this.createCamera();
     this.debugCamera.position.copy(this.camera.position);
     this.debugControls = new OrbitControls(this.debugCamera, canvas);
     this.debugControls.enableDamping = true;
@@ -53,6 +53,12 @@ export class CameraRig {
 
   get activeCamera() {
     return this.debugEnabled ? this.debugCamera : this.camera;
+  }
+
+  private createCamera(): PerspectiveCamera {
+    const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    camera.rotation.order = 'YXZ';
+    return camera;
   }
 
   setDebug(enabled: boolean) {
@@ -78,15 +84,15 @@ export class CameraRig {
 
     return Object.freeze({
       position: Object.freeze({ x, y, z }),
-      orientation: Object.freeze({
-        pitch: pitch * degrees,
-        yaw: yaw * degrees,
-        roll: roll * degrees
-      }),
       target: Object.freeze({
         x: this.controls.target.x,
         y: this.controls.target.y,
         z: this.controls.target.z
+      }),
+      orientation: Object.freeze({
+        pitch: pitch * degrees,
+        yaw: yaw * degrees,
+        roll: roll * degrees
       })
     });
   }
